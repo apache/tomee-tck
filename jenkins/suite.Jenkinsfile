@@ -200,13 +200,23 @@ pipeline {
             image = smokeImages[id]
             command = 'runner-smoke/run-smoke-suite.sh'
           } else if (kind == 'platform') {
-            def row = readFile('runner-webprofile/platform-suite.tsv')
-              .readLines()
-              .findAll { line -> line && !line.startsWith('#') }
-              .collect { line -> line.split('\\t') }
-              .find { columns -> columns[0] == id }
-            if (!row) {
-              error("Unknown Platform partition '${id}'; see runner-webprofile/platform-suite.tsv")
+            // a plain loop rather than collection methods with closures, which matched no row here
+            def row = null
+            def partitions = []
+            for (String line : readFile('runner-webprofile/platform-suite.tsv').readLines()) {
+              if (!line.trim() || line.startsWith('#')) {
+                continue
+              }
+              String[] columns = line.split('\t')
+              partitions << columns[0].trim()
+              if (columns[0].trim() == id.toString().trim()) {
+                row = columns
+                break
+              }
+            }
+            if (row == null) {
+              error("Unknown Platform partition '${id}'; available: ${partitions.join(', ')} " +
+                    "(runner-webprofile/platform-suite.tsv)")
             }
             command = "runner-webprofile/run-platform-suite.sh ${row[2]} ${id}"
           } else {
