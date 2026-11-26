@@ -10,26 +10,52 @@ def platformPartitions = []
 
 // The version of the TomEE built by the 'Build TomEE' stage, read out of its
 // reactor rather than derived from the ref: a tomee-11.0.0 tag builds 11.0.0
-// and a branch builds whatever -SNAPSHOT it carries. Every downstream branch
-// passes it back in as -Dtomee.version so the whole pipeline tests one build.
+// and a branch builds whatever -SNAPSHOT it carries. Every suite build is
+// passed it as TOMEE_VERSION so the whole pipeline tests one build.
 def tomeeVersion = ''
 
-// Every test branch runs its suite inside a container so each TomEE, Derby,
-// LDAP and JavaTest port binds a container-private network namespace: nothing
-// else on the host can collide with a chosen port, and no foreign server can
-// answer on one (the Arquillian adapter silently attaches to whatever already
-// listens on its port). The images are pinned by digest like the rest of the
-// repo's inputs. A plain JDK is all an image must provide: the checked-in
-// Maven wrapper bootstraps Maven itself, and the temurin images ship bash for
-// the port scripts' /dev/tcp probe. The in-script free-port selection and
-// require-*-free guards stay as defense in depth and for workstation runs
-// outside a container.
-def jdk21Image =
-  'eclipse-temurin@sha256:35685c7e23352983a48882d97cd9875f5284c228db71d1e2476e5e6c1bab1080' // 21-jdk-noble
-def smokeImages = [
-  jdk17: 'eclipse-temurin@sha256:0386aaf49d6756b4856119f8e037f40cc865c7c8fbdda7c81733cc806f462daf', // 17-jdk-noble
-  jdk21: jdk21Image,
-]
+// The tomee-tck commit this run checked out. Every suite build checks out the
+// same commit, so a change pushed while the run is in flight cannot mix two
+// harness versions into one result.
+def harnessCommit = ''
+
+// Standalone specification TCK runners. Every suite runs with its reviewed
+// exclusion list from runner-standalone/exclusions/, so a red suite is a
+// regression, not a known gap. See runner-standalone/README.md and
+// KNOWN_ISSUES.md.
+def standaloneSuites = ['annotations', 'di', 'el', 'concurrency', 'data', 'servlet', 'pages', 'rest',
+                        'validation', 'websocket', 'jsonp', 'jsonb', 'debugging', 'persistence',
+                        'transactions', 'cdi', 'cdi-ee', 'security', 'security-old', 'authentication',
+                        'faces', 'faces-old']
+
+// Triggers one build of the suite job and maps its result onto this run, with
+// a link to the suite build so a red stage leads straight to its report.
+def runSuite = { String suiteJob, String suite ->
+  def run = build(
+    job: suiteJob,
+    wait: true,
+    propagate: false,
+    parameters: [
+      string(name: 'SUITE', value: suite),
+      string(name: 'TOMEE_VERSION', value: tomeeVersion),
+      string(name: 'TOMEE_CLASSIFIER', value: params.TOMEE_CLASSIFIER),
+      string(name: 'UPSTREAM_JOB', value: currentBuild.fullProjectName),
+      string(name: 'UPSTREAM_BUILD', value: env.BUILD_NUMBER),
+      string(name: 'HARNESS_COMMIT', value: harnessCommit),
+    ]
+  )
+  def message = "${suite}: ${run.result} ${run.absoluteUrl}"
+  if (run.result == 'SUCCESS') {
+    echo message
+  } else if (run.result == 'UNSTABLE') {
+    unstable(message)
+  } else {
+    catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+      error(message)
+    }
+  }
+  return run.result
+}
 
 pipeline {
   agent none
@@ -56,10 +82,29 @@ pipeline {
                    'microprofile or plus run falls back to the plume expectations, ' +
                    'so read its failures against that distribution\'s scope.'
     )
+    string(
+      name: 'SUITES',
+      defaultValue: 'all',
+      description: 'Suites to run after the smoke gate: "all", or a comma-separated ' +
+                   'list such as "platform/servlet,standalone/cdi". Platform suites are ' +
+                   'platform/<partition> (runner-webprofile/platform-suite.tsv), ' +
+                   'standalone suites standalone/<id> (runner-standalone).'
+    )
+    string(
+      name: 'SUITE_JOB',
+      defaultValue: 'main-tck-suite',
+      description: 'Jenkins job, configured with jenkins/suite.Jenkinsfile, that runs ' +
+                   'one suite. Relative names resolve from this job\'s folder.'
+    )
   }
 
   options {
-    buildDiscarder(logRotator(daysToKeepStr: '14', numToKeepStr: '10'))
+    // The archived TomEE build is ~300 MB, so only the last few runs keep it:
+    // enough to rebuild a suite of a recent run, without piling up on the
+    // controller.
+    buildDiscarder(logRotator(daysToKeepStr: '14', numToKeepStr: '10', artifactNumToKeepStr: '3'))
+    // Lets the suite job copy the archived TomEE build (Copy Artifact plugin).
+    copyArtifactPermission('main-tck-suite')
     disableConcurrentBuilds()
     skipDefaultCheckout()
   }
@@ -76,7 +121,9 @@ pipeline {
       steps {
         deleteDir()
 
-        checkout scm
+        script {
+          harnessCommit = checkout(scm).GIT_COMMIT
+        }
 
         sh 'sh environment/verify-inputs.sh --metadata-only'
         sh '''
@@ -103,10 +150,7 @@ from xml.etree import ElementTree
           platformPartitions = readFile('runner-webprofile/platform-suite.tsv')
             .readLines()
             .findAll { line -> line && !line.startsWith('#') }
-            .collect { line ->
-              def columns = line.split('\\t')
-              [partition: columns[0], protocol: columns[2]]
-            }
+            .collect { line -> line.split('\\t')[0] }
         }
       }
       post {
@@ -115,31 +159,28 @@ from xml.etree import ElementTree
     }
 
     // Build the TomEE under test once, from the requested ref, and hand the
-    // result to every branch below. The harness needs more than the
-    // distribution ZIP -- arquillian-tomee-remote and its TomEE dependencies,
-    // jakartaee-api for the signature tests -- so the stage installs the whole
-    // reactor into a workspace-local repository and stashes the
-    // org/apache/tomee slice of it. Each branch unstashes that slice into its
-    // own workspace repository before running, which is why every branch sets
-    // HOME to its workspace: the Maven wrapper's ${HOME}/.m2/repository is
-    // then the directory the slice lands in. Nothing is deployed anywhere, so
-    // concurrent jobs and workstation repositories are untouched.
-    //
-    // The slice is ~1.6 GB, so the stash is the pipeline's one large artifact
-    // transfer; it is deliberately scoped to org/apache/tomee rather than the
-    // whole repository, since every other dependency each branch needs is
-    // resolvable from Maven Central and Apache snapshots.
+    // result to every suite build. The harness needs more than the
+    // distribution ZIP -- arquillian-tomee-remote and its TomEE dependencies
+    // -- so the stage installs the whole reactor into a workspace-local
+    // repository and archives the org/apache/tomee slice of it. Each suite
+    // build copies that slice into its own workspace repository before
+    // running, which is why every suite sets HOME to its workspace: the Maven
+    // wrapper's ${HOME}/.m2/repository is then the directory the slice lands
+    // in. Nothing is deployed anywhere, so concurrent jobs and workstation
+    // repositories are untouched; every other dependency is resolvable from
+    // Maven Central and Apache snapshots.
     //
     // The git clone and the TomEE build run on the node rather than in a
     // container: the build needs no fixed ports and produces artifacts the
-    // node must stash afterwards.
+    // node must archive afterwards. It checks out the harness commit the
+    // Validate stage saw, like every suite build does.
     stage('Build TomEE') {
       agent { label 'ubuntu' }
       tools { jdk 'jdk_21_latest' }
       options { timeout(time: 90, unit: 'MINUTES') }
       steps {
         deleteDir()
-        checkout scm
+        checkout scmGit(branches: [[name: harnessCommit]], userRemoteConfigs: scm.userRemoteConfigs)
 
         script {
           def output = sh(
@@ -165,231 +206,68 @@ from xml.etree import ElementTree
           currentBuild.description = "TomEE ${tomeeVersion} @ ${params.TOMEE_REF} (${params.TOMEE_CLASSIFIER})"
         }
 
-        stash(name: 'tomee-repo', includes: '.m2/repository/org/apache/tomee/**')
+        // Every runner resolves apache-tomee:zip:${tomee.classifier} plus the
+        // arquillian-tomee-remote adapter and the TomEE jars and parent poms
+        // it depends on. The tar.gz bundles, the webapp ZIPs and the ZIPs of
+        // the other distributions are never resolved, and they are most of
+        // the slice's ~1.6 GB, so they stay behind.
+        script {
+          def otherZips = ['plume', 'webprofile', 'microprofile', 'plus']
+            .findAll { it != params.TOMEE_CLASSIFIER }
+            .collect { ".m2/repository/org/apache/tomee/apache-tomee/*/apache-tomee-*-${it}.zip" }
+          archiveArtifacts(
+            artifacts: '.m2/repository/org/apache/tomee/**',
+            excludes: (['**/*.tar.gz', '.m2/repository/org/apache/tomee/tomee-*-webapp/**'] + otherZips).join(','),
+            fingerprint: false
+          )
+        }
       }
       post {
         always { deleteDir() }
       }
     }
 
-    // Each branch requests a single-executor ephemeral agent and runs its
-    // suite inside a pinned JDK container (see the digests above) whose
-    // private network namespace rules out port collisions with anything else
-    // on the host. Inside the container the image's own JDK is used
-    // (JAVA_HOME=/opt/java/openjdk), never a host tool(...) install, and
-    // checkout/archive/junit/deleteDir stay on the node, around the
-    // container. HOME points at the workspace: .inside() runs the container
-    // as the host uid, which has no passwd entry in the image, so HOME
-    // otherwise resolves to / and the Maven wrapper's ${HOME}/.m2 default
-    // lands on an unwritable //.m2. With the override, the wrapper dist and
-    // local repo live under the workspace, populated from scratch each build
-    // and removed by deleteDir().
+    // Every suite runs as its own build of SUITE_JOB (jenkins/suite.Jenkinsfile)
+    // on an 'ubuntu && ephemeral' agent, inside a digest-pinned container, with
+    // the TomEE build copied from this run's archived artifacts. The branches
+    // here only wait for those builds, so they hold no executor: Jenkins queues
+    // the suite builds when fewer agents are available, and the pipeline uses
+    // whatever capacity there is without a fixed partition count. A red suite
+    // can be rerun on its own with "Rebuild" on the suite build.
     stage('Smoke') {
-      matrix {
-        axes {
-          axis {
-            name 'SMOKE_JDK'
-            values 'jdk17', 'jdk21'
-          }
-        }
-        stages {
-          stage('smoke') {
-            agent { label 'ubuntu && ephemeral' }
-            options { timeout(time: 30, unit: 'MINUTES') }
-            steps {
-              deleteDir()
-              checkout scm
-              unstash 'tomee-repo'
-              script {
-                docker.image(smokeImages[SMOKE_JDK]).inside {
-                  withEnv(["HOME=${env.WORKSPACE}",
-                           'JAVA_HOME=/opt/java/openjdk',
-                           'PATH+JDK=/opt/java/openjdk/bin',
-                           "TOMEE_VERSION=${tomeeVersion}",
-                           "TOMEE_CLASSIFIER=${params.TOMEE_CLASSIFIER}"]) {
-                    sh 'runner-smoke/run-smoke-suite.sh'
-                  }
-                }
-              }
-            }
+      steps {
+        script {
+          def results = [:]
+          parallel(['smoke/jdk17', 'smoke/jdk21'].collectEntries { suite ->
+            [(suite): { -> stage(suite) { results[suite] = runSuite(params.SUITE_JOB, suite) } }]
+          })
+          // The smoke suites gate the full run: if TomEE cannot even start and
+          // serve a deployment, every catalog and standalone suite would fail
+          // the same way.
+          if (results.size() != 2 || results.values().any { it != 'SUCCESS' }) {
+            error('Smoke failed, skipping the Platform catalog and standalone suites')
           }
         }
       }
     }
 
-    stage('Platform catalog') {
+    stage('Suites') {
       steps {
         script {
-          def catalogBranch = { String branchName, String protocol, String partition, String classifier ->
-            return { ->
-              stage(branchName) {
-                node('ubuntu && ephemeral') {
-                  deleteDir()
-                  checkout scm
-                  unstash 'tomee-repo'
-
-                  try {
-                    timeout(time: 360, unit: 'MINUTES') {
-                      docker.image(jdk21Image).inside {
-                        withEnv(["HOME=${env.WORKSPACE}",
-                                 'JAVA_HOME=/opt/java/openjdk',
-                                 'PATH+JDK=/opt/java/openjdk/bin',
-                                 "TOMEE_VERSION=${tomeeVersion}",
-                                 "TOMEE_CLASSIFIER=${classifier}"]) {
-                          sh "runner-webprofile/run-platform-suite.sh ${protocol} ${partition}"
-                        }
-                      }
-                    }
-                  } finally {
-                    archiveArtifacts(
-                      artifacts: 'runner-webprofile/run/target/surefire-reports/**/*,runner-webprofile/run/target/failsafe-reports/**/*,runner-webprofile/run/target/**/logs/**/*',
-                      allowEmptyArchive: true
-                    )
-                    junit(testResults: 'runner-webprofile/run/target/**/TEST-*.xml', allowEmptyResults: true)
-                    deleteDir()
-                  }
-                }
-              }
+          def suites = platformPartitions.collect { "platform/${it}".toString() } +
+                       standaloneSuites.collect { "standalone/${it}".toString() }
+          if (params.SUITES.trim() != 'all') {
+            def requested = params.SUITES.split(',').collect { it.trim() }.findAll { it }
+            def unknown = requested.findAll { !(it in suites) }
+            if (unknown) {
+              error("Unknown suites ${unknown}; available: ${suites.join(', ')}")
             }
+            suites = requested
           }
 
-          // Every partition runs against the distribution TOMEE_CLASSIFIER
-          // selects (the EclipseLink-based Plume by default).
-          def branches = platformPartitions.collectEntries { entry ->
-            def branchName = "${entry.protocol} - ${entry.partition}"
-            [(branchName): catalogBranch(branchName, entry.protocol, entry.partition, params.TOMEE_CLASSIFIER)]
-          }
-
-          // Standalone specification TCK runners. Every suite runs with its
-          // reviewed exclusion list from runner-standalone/exclusions/, so a
-          // red branch is a regression, not a known gap. The source-reactor
-          // runners (security, authentication, faces) drive the downloaded
-          // TCK reactors through the Maven invoker; their surefire/failsafe
-          // reports live inside the extracted TCK module targets (one level
-          // deep for security/authentication, two for the faces reactor's
-          // per-submodule layout), which the recursive tck/** globs below
-          // ingest. The faces-old and security-old runners drive the legacy
-          // JavaTest halves of the Faces and Security TCKs; each provisions and
-          // starts its own TomEE (security-old also a Derby network server and
-          // an in-process UnboundID LDAP server on 11389), builds its old-tck
-          // bundle from source on the first run, and lands its JavaTest report
-          // in the target/*report glob so a red run fails the Maven build.
-          // The modern faces reactor's old-tck-selenium modules drive Chrome
-          // through Selenium, and the ASF 'ubuntu && ephemeral' agents ship no
-          // browser binary, so its branch runs the suite inside a
-          // Chrome-bundling container (see facesBranch below) instead of the
-          // plain JDK container the other standalone suites use.
-          // See runner-standalone/README.md and KNOWN_ISSUES.md.
-          def standaloneBranch = { String id, int timeoutMinutes ->
-            return { ->
-              stage("standalone - ${id}") {
-                node('ubuntu && ephemeral') {
-                  deleteDir()
-                  checkout scm
-                  unstash 'tomee-repo'
-
-                  try {
-                    timeout(time: timeoutMinutes, unit: 'MINUTES') {
-                      docker.image(jdk21Image).inside {
-                        withEnv(["HOME=${env.WORKSPACE}",
-                                 'JAVA_HOME=/opt/java/openjdk',
-                                 'PATH+JDK=/opt/java/openjdk/bin',
-                                 "TOMEE_VERSION=${tomeeVersion}",
-                                 "TOMEE_CLASSIFIER=${params.TOMEE_CLASSIFIER}"]) {
-                          sh "runner-standalone/run-standalone-suite.sh ${id}"
-                        }
-                      }
-                    }
-                  } finally {
-                    archiveArtifacts(
-                      artifacts: 'runner-standalone/*/target/surefire-reports/**/*,runner-standalone/*/target/failsafe-reports/**/*,runner-standalone/*/target/**/tck/**/surefire-reports/**/*,runner-standalone/*/target/**/tck/**/failsafe-reports/**/*,runner-standalone/*/target/**/logs/**/*,runner-standalone/*/target/*report/**/*',
-                      allowEmptyArchive: true
-                    )
-                    junit(
-                      testResults: 'runner-standalone/*/target/surefire-reports/TEST-*.xml,runner-standalone/*/target/failsafe-reports/TEST-*.xml,runner-standalone/*/target/**/tck/**/surefire-reports/TEST-*.xml,runner-standalone/*/target/**/tck/**/failsafe-reports/TEST-*.xml',
-                      allowEmptyResults: true
-                    )
-                    deleteDir()
-                  }
-                }
-              }
-            }
-          }
-          // The modern faces suite (298 tests) needs a Chrome binary its
-          // old-tck-selenium modules drive through Selenium, so its branch runs
-          // run-standalone-suite.sh inside a container that bundles JDK 21,
-          // Maven, and a matching Chrome/chromedriver pair. Pinned by digest
-          // like the rest of the repo's inputs: markhobson/maven-chrome:jdk-21
-          // ships Temurin JDK 21, Maven 3.9.15, and Chrome + chromedriver
-          // 147 on Ubuntu 24.04 (so Selenium Manager resolves the driver
-          // offline). checkout/archive/junit/deleteDir stay on the node, around
-          // the container. Inside the container we use the image's JDK (its own
-          // JAVA_HOME=/opt/java/openjdk), never the host tool(...) install.
-          // HOME points at the workspace (see the Smoke comment), so Maven's
-          // local repo lives at ${WORKSPACE}/.m2: populated from scratch each
-          // build, removed by deleteDir(), and shared by the faces runner's
-          // nested install-tck-util/invoker steps, which must all resolve
-          // against one repo. --shm-size=2g gives headless
-          // Chrome enough shared memory: the TCK's ChromeDevtoolsDriver sets
-          // --headless=new --no-sandbox --disable-gpu but not
-          // --disable-dev-shm-usage, so the default 64 MB /dev/shm would crash
-          // the renderer.
-          def facesImage =
-            'markhobson/maven-chrome@sha256:90b0a104dd7236b5fcef71c342e4f6392fb204a4df030fad4bbf4c7990aaee00'
-          def facesBranch = { int timeoutMinutes ->
-            return { ->
-              stage('standalone - faces') {
-                node('ubuntu && ephemeral') {
-                  deleteDir()
-                  checkout scm
-                  unstash 'tomee-repo'
-
-                  try {
-                    timeout(time: timeoutMinutes, unit: 'MINUTES') {
-                      docker.image(facesImage).inside('--shm-size=2g') {
-                        withEnv(["HOME=${env.WORKSPACE}",
-                                 'JAVA_HOME=/opt/java/openjdk',
-                                 'PATH+JDK=/opt/java/openjdk/bin',
-                                 "TOMEE_VERSION=${tomeeVersion}",
-                                 "TOMEE_CLASSIFIER=${params.TOMEE_CLASSIFIER}"]) {
-                          sh 'runner-standalone/run-standalone-suite.sh faces'
-                        }
-                      }
-                    }
-                  } finally {
-                    archiveArtifacts(
-                      artifacts: 'runner-standalone/*/target/surefire-reports/**/*,runner-standalone/*/target/failsafe-reports/**/*,runner-standalone/*/target/**/tck/**/surefire-reports/**/*,runner-standalone/*/target/**/tck/**/failsafe-reports/**/*,runner-standalone/*/target/**/logs/**/*,runner-standalone/*/target/*report/**/*',
-                      allowEmptyArchive: true
-                    )
-                    junit(
-                      testResults: 'runner-standalone/*/target/surefire-reports/TEST-*.xml,runner-standalone/*/target/failsafe-reports/TEST-*.xml,runner-standalone/*/target/**/tck/**/surefire-reports/TEST-*.xml,runner-standalone/*/target/**/tck/**/failsafe-reports/TEST-*.xml',
-                      allowEmptyResults: true
-                    )
-                    deleteDir()
-                  }
-                }
-              }
-            }
-          }
-          // security-old shares the plain 240-minute default: even with the
-          // one-off old-tck source build it runs only ~83 JavaTest tests
-          // (~65 client classes), far below the faces-old sizing that earns
-          // the extended timeout below.
-          for (id in ['annotations', 'di', 'el', 'concurrency', 'data', 'servlet', 'pages', 'rest', 'validation', 'websocket', 'jsonp', 'jsonb', 'debugging', 'persistence', 'transactions', 'cdi', 'cdi-ee', 'security', 'security-old', 'authentication']) {
-            branches["standalone - ${id}"] = standaloneBranch(id, 240)
-          }
-          // ~5,400 JavaTest tests plus an old-tck source build and a
-          // 245-webapp deployment: a full run takes ~2.5 h on a warm
-          // workstation, so give it more headroom than the other suites.
-          branches['standalone - faces-old'] = standaloneBranch('faces-old', 420)
-          // The modern faces reactor takes ~45-60 min on a warm workstation
-          // (TCK download, provision, 298 Selenium/Arquillian/sigtest tests).
-          // A cold CI node also pulls the browser image and repopulates the
-          // container-local Maven repo from scratch, so 300 minutes leaves
-          // ample headroom over the observed runtime.
-          branches['standalone - faces'] = facesBranch(300)
-
-          parallel branches
+          parallel(suites.collectEntries { suite ->
+            [(suite): { -> stage(suite) { runSuite(params.SUITE_JOB, suite) } }]
+          })
         }
       }
     }

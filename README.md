@@ -115,45 +115,54 @@ tck modules while still assembling all four distributions.
 
 ## ASF Jenkins pipeline
 
-The root `Jenkinsfile` is the authoritative CI definition. It targets the ASF
-Jenkins `ubuntu` agents. The pipeline validates the environment, builds the
-TomEE under test, runs the smoke gate on JDK 17 and JDK 21 in parallel, and
-then fans out every manifest partition and every standalone suite as an
-independent JDK 21 branch. Test reports and TomEE logs are archived for 14
-days.
+CI runs as two ASF Jenkins jobs that use this repository from SCM:
 
-Three build parameters select what is tested:
+| Job | Script path | Role |
+| --- | --- | --- |
+| `main-tck-pipeline` | `Jenkinsfile` | Orchestrator: validates the environment, builds the TomEE under test once, then triggers one suite build per suite |
+| `main-tck-suite` | `jenkins/suite.Jenkinsfile` | Runs exactly one suite (`SUITE`) against the orchestrator's TomEE build |
+
+The orchestrator runs the smoke suites on JDK 17 and JDK 21 first and stops if
+either fails. It then triggers every Platform partition
+(`platform/<partition>`, from `runner-webprofile/platform-suite.tsv`) and every
+standalone suite (`standalone/<id>`) as its own `main-tck-suite` build, all in
+parallel. Each suite therefore has its own test report, history, and archived
+TomEE logs, and a red suite can be rerun on its own with "Rebuild" on its suite
+build. The orchestrator's branches only wait for the suite builds, so they hold
+no executor; Jenkins queues suite builds when fewer agents are available.
+
+The orchestrator takes these build parameters:
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
 | `TOMEE_REF` | `main` | Tag, branch, or commit of apache/tomee to build and test |
 | `TOMEE_REPO_URL` | `https://github.com/apache/tomee.git` | Clone source; point at a fork for an unmerged branch |
 | `TOMEE_CLASSIFIER` | `plume` | Distribution to test: `plume`, `webprofile`, `microprofile`, or `plus` |
+| `SUITES` | `all` | Suites to run after the smoke gate, e.g. `platform/servlet,standalone/cdi` |
+| `SUITE_JOB` | `main-tck-suite` | The job configured with `jenkins/suite.Jenkinsfile` |
 
 The `Build TomEE` stage runs `environment/tomee/build-tomee.sh` for the chosen
-ref, installs the result into a workspace-local Maven repository, and stashes
-the `org/apache/tomee` slice of it. Every downstream branch unstashes that
-slice into its own workspace repository and passes the built version and the
-selected flavour to its runner, so the whole pipeline reports on one TomEE
-build. Nothing is deployed to a shared repository, so concurrent jobs and
-workstation repositories are untouched. The build description records the ref,
-version, and flavour each run tested.
+ref into a workspace-local Maven repository and archives its `org/apache/tomee`
+slice, without the `.tar.gz` bundles, the webapp ZIPs, and the ZIPs of the
+other distributions, which no runner resolves. Each suite build copies that
+slice from the orchestrator build (Copy Artifact plugin) into its own workspace
+repository and checks out the same tomee-tck commit, so one orchestrator run
+reports on one TomEE build and one harness version. Only the last three
+orchestrator builds keep the archive. Nothing is deployed to a shared
+repository, so concurrent jobs and workstation repositories are untouched. The
+build descriptions record the ref, version, and flavour each run tested.
 
-Parallel branches request `ubuntu && ephemeral` agents and run their suites
-inside digest-pinned containers (`eclipse-temurin` JDK images; a
-Chrome-bundling image for the modern `faces` suite), so every TomEE, Derby,
-LDAP and JavaTest port binds a container-private network namespace and cannot
-collide with other jobs on the same host. The runner scripts' free-port
-selection and require-free guards remain as defense in depth and for
-workstation runs outside a container. Jenkins queues branches when fewer
-workers are available, so the pipeline uses available capacity without
-imposing a fixed partition count.
-Configure an ASF Jenkins multibranch Pipeline job to use `Jenkinsfile` from
-SCM; Jenkins supplies the checkout, the container images supply the JDKs, and
-the checked-in Maven wrapper supplies Maven 3.9.9 inside each container. Each
-branch sets `HOME` to its Jenkins workspace inside the container, so the Maven
-wrapper distribution and local repository live under the workspace and are
-populated from scratch every build.
+Suite builds run on `ubuntu && ephemeral` agents inside digest-pinned
+containers (`eclipse-temurin` JDK images; a Chrome-bundling image for the
+modern `faces` suite), so every TomEE, Derby, LDAP and JavaTest port binds a
+container-private network namespace and cannot collide with other jobs on the
+same host. The runner scripts' free-port selection and require-free guards
+remain as defense in depth and for workstation runs outside a container. The
+checked-in Maven wrapper supplies Maven inside each container; each build sets
+`HOME` to its Jenkins workspace, so the wrapper distribution and local
+repository live under the workspace and are populated from scratch every build.
+A suite build started by hand without `UPSTREAM_JOB` resolves TomEE from the
+remote repositories instead.
 
 See `runner-webprofile/README.md` for the available artifact profiles and the
 coverage gaps that remain before this can produce a certification result.
