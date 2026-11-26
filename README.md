@@ -164,6 +164,51 @@ repository live under the workspace and are populated from scratch every build.
 A suite build started by hand without `UPSTREAM_JOB` resolves TomEE from the
 remote repositories instead.
 
+### Setting up the jobs
+
+Both jobs live in the `TomEE` folder on ci-builds.apache.org and are plain
+Pipeline jobs (not multibranch):
+
+1. Create `main-tck-pipeline` as a Pipeline job with "Pipeline script from
+   SCM": Git, repository `https://github.com/apache/tomee-tck`, branch
+   `*/main`, script path `Jenkinsfile`.
+2. Create `main-tck-suite` the same way (for example with "Copy from"
+   `main-tck-pipeline`), but with script path `jenkins/suite.Jenkinsfile`.
+   Leave "Do not allow concurrent builds" unchecked: one orchestrator run
+   starts one build of this job per suite at the same time.
+3. Do not configure parameters, build retention, concurrency, or the Copy
+   Artifact permission in the job configuration UI. The Jenkinsfiles declare
+   them and every run overwrites the UI settings with them.
+4. Start each job once with "Build Now" and abort it. Jenkins only learns the
+   parameters a Jenkinsfile declares by running it, and the orchestrator's
+   parameters to `main-tck-suite` are dropped silently until that job knows
+   them. The first `main-tck-suite` run fails with "SUITE must be ..." by
+   design.
+
+The jobs need the Copy Artifact plugin (installed on ci-builds) and agents
+labelled `ubuntu` with Docker. There are no `ephemeral` agents on ci-builds.
+
+### Running and rerunning
+
+- Full run: "Build with Parameters" on `main-tck-pipeline` with the defaults.
+- A subset, for example to try a change: set `SUITES`, e.g.
+  `platform/servlet` or `standalone/cdi,standalone/cdi-ee`. The smoke suites
+  always run first.
+- Another TomEE: set `TOMEE_REF` to a tag, branch, or commit, and
+  `TOMEE_REPO_URL` to a fork for an unmerged change; `TOMEE_CLASSIFIER`
+  selects the distribution.
+- Rerun one suite of a recent run: open its `main-tck-suite` build (linked
+  from the orchestrator's stage log and named after the suite) and use
+  "Rebuild". It reuses the orchestrator's TomEE build and harness commit, as
+  long as that orchestrator build is one of the last three, which keep their
+  archive.
+- Run one suite without an orchestrator build: start `main-tck-suite` with
+  `SUITE` set and `UPSTREAM_JOB` empty. It then resolves `TOMEE_VERSION`
+  (or the poms' snapshot) from the remote repositories.
+
+The orchestrator's result is the worst of its suite builds: a failed suite
+build fails its stage and the run, an unstable one marks them unstable.
+
 See `runner-webprofile/README.md` for the available artifact profiles and the
 coverage gaps that remain before this can produce a certification result.
 
