@@ -152,7 +152,7 @@ orchestrator builds keep the archive. Nothing is deployed to a shared
 repository, so concurrent jobs and workstation repositories are untouched. The
 build descriptions record the ref, version, and flavour each run tested.
 
-Suite builds run on `ubuntu && ephemeral` agents inside digest-pinned
+Suite builds run on `ubuntu` agents inside digest-pinned
 containers (`eclipse-temurin` JDK images; a Chrome-bundling image for the
 modern `faces` suite), so every TomEE, Derby, LDAP and JavaTest port binds a
 container-private network namespace and cannot collide with other jobs on the

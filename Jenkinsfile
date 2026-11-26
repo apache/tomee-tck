@@ -228,7 +228,7 @@ from xml.etree import ElementTree
     }
 
     // Every suite runs as its own build of SUITE_JOB (jenkins/suite.Jenkinsfile)
-    // on an 'ubuntu && ephemeral' agent, inside a digest-pinned container, with
+    // on an 'ubuntu' agent, inside a digest-pinned container, with
     // the TomEE build copied from this run's archived artifacts. The branches
     // here only wait for those builds, so they hold no executor: Jenkins queues
     // the suite builds when fewer agents are available, and the pipeline uses

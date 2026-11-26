@@ -37,7 +37,7 @@ def smokeImages = [
   jdk21: jdk21Image,
 ]
 // The modern faces suite needs a Chrome binary its old-tck-selenium modules
-// drive through Selenium, and the ASF 'ubuntu && ephemeral' agents ship no
+// drive through Selenium, and the ASF 'ubuntu' agents ship no
 // browser, so it runs inside a container that bundles JDK 21, Maven, and a
 // matching Chrome/chromedriver pair: markhobson/maven-chrome:jdk-21 ships
 // Temurin JDK 21, Maven 3.9.15, and Chrome + chromedriver 147 on Ubuntu 24.04
@@ -89,7 +89,7 @@ def kind = ''
 def id = ''
 
 pipeline {
-  agent { label 'ubuntu && ephemeral' }
+  agent { label 'ubuntu' }
 
   parameters {
     string(
