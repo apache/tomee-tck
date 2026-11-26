@@ -7,6 +7,8 @@
  */
 
 def platformPartitions = []
+// the suites to run after the smoke gate, resolved and validated in the Validate environment stage
+def selectedSuites = []
 
 // The version of the TomEE built by the 'Build TomEE' stage, read out of its
 // reactor rather than derived from the ref: a tomee-11.0.0 tag builds 11.0.0
@@ -86,7 +88,7 @@ pipeline {
       name: 'SUITES',
       defaultValue: 'all',
       description: 'Suites to run after the smoke gate: "all", or a comma-separated ' +
-                   'list such as "platform/servlet,standalone/cdi". Platform suites are ' +
+                   'list such as "platform/jdbc,standalone/servlet". Platform suites are ' +
                    'platform/<partition> (runner-webprofile/platform-suite.tsv), ' +
                    'standalone suites standalone/<id> (runner-standalone).'
     )
@@ -151,6 +153,19 @@ from xml.etree import ElementTree
             .readLines()
             .findAll { line -> line && !line.startsWith('#') }
             .collect { line -> line.split('\\t')[0] }
+
+          // fail before building TomEE and running the smoke suites when SUITES names an unknown suite
+          def available = platformPartitions.collect { "platform/${it}".toString() } +
+                          standaloneSuites.collect { "standalone/${it}".toString() }
+          selectedSuites = available
+          if (params.SUITES.trim() != 'all') {
+            def requested = params.SUITES.split(',').collect { it.trim() }.findAll { it }
+            def unknown = requested.findAll { !(it in available) }
+            if (unknown) {
+              error("Unknown suites ${unknown}; available: ${available.join(', ')}")
+            }
+            selectedSuites = requested
+          }
         }
       }
       post {
@@ -254,17 +269,7 @@ from xml.etree import ElementTree
     stage('Suites') {
       steps {
         script {
-          def suites = platformPartitions.collect { "platform/${it}".toString() } +
-                       standaloneSuites.collect { "standalone/${it}".toString() }
-          if (params.SUITES.trim() != 'all') {
-            def requested = params.SUITES.split(',').collect { it.trim() }.findAll { it }
-            def unknown = requested.findAll { !(it in suites) }
-            if (unknown) {
-              error("Unknown suites ${unknown}; available: ${suites.join(', ')}")
-            }
-            suites = requested
-          }
-
+          def suites = selectedSuites
           parallel(suites.collectEntries { suite ->
             [(suite): { -> stage(suite) { runSuite(params.SUITE_JOB, suite) } }]
           })

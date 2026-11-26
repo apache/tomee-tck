@@ -138,7 +138,7 @@ The orchestrator takes these build parameters:
 | `TOMEE_REF` | `main` | Tag, branch, or commit of apache/tomee to build and test |
 | `TOMEE_REPO_URL` | `https://github.com/apache/tomee.git` | Clone source; point at a fork for an unmerged branch |
 | `TOMEE_CLASSIFIER` | `plume` | Distribution to test: `plume`, `webprofile`, `microprofile`, or `plus` |
-| `SUITES` | `all` | Suites to run after the smoke gate, e.g. `platform/servlet,standalone/cdi` |
+| `SUITES` | `all` | Suites to run after the smoke gate, e.g. `platform/jdbc,standalone/servlet` |
 | `SUITE_JOB` | `main-tck-suite` | The job configured with `jenkins/suite.Jenkinsfile` |
 
 The `Build TomEE` stage runs `environment/tomee/build-tomee.sh` for the chosen
@@ -192,7 +192,7 @@ labelled `ubuntu` with Docker. There are no `ephemeral` agents on ci-builds.
 
 - Full run: "Build with Parameters" on `main-tck-pipeline` with the defaults.
 - A subset, for example to try a change: set `SUITES`, e.g.
-  `platform/servlet` or `standalone/cdi,standalone/cdi-ee`. The smoke suites
+  `standalone/servlet` or `platform/jdbc,standalone/cdi`. The smoke suites
   always run first.
 - Another TomEE: set `TOMEE_REF` to a tag, branch, or commit, and
   `TOMEE_REPO_URL` to a fork for an unmerged change; `TOMEE_CLASSIFIER`
