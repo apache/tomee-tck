@@ -116,7 +116,7 @@
                   <classifier>${tomee.classifier}</classifier>
                   <type>zip</type>
                   <outputDirectory>${project.build.directory}/tomee</outputDirectory>
-                  <includes>**/lib/eclipselink-*.jar,**/lib/asm-*.jar,**/lib/jakartaee-api-*.jar,**/lib/bval-jsr-*.jar,**/lib/el-api.jar,**/lib/jasper-el.jar</includes>
+                  <includes>**/lib/eclipselink-*.jar,**/lib/org.eclipse.persistence.*.jar,**/lib/asm-*.jar,**/lib/jakartaee-api-*.jar,**/lib/bval-jsr-*.jar,**/lib/el-api.jar,**/lib/jasper-el.jar</includes>
                 </artifactItem>
               </artifactItems>
             </configuration>
@@ -161,6 +161,9 @@
                 <pathconvert pathsep="," property="persistence.provider.classpath">
                   <fileset dir="${project.build.directory}/tomee">
                     <include name="**/lib/eclipselink-*.jar"/>
+                    <!-- EclipseLink 5 ships as module jars (org.eclipse.persistence.core, .jpa, .jpa.jpql),
+                         not as the aggregate eclipselink jar -->
+                    <include name="**/lib/org.eclipse.persistence.*.jar"/>
                     <!-- EclipseLink 5 weaving resolves its ASM abstraction
                          against the distribution's OW2 ASM jars. -->
                     <include name="**/lib/asm-*.jar"/>
