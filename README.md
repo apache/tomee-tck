@@ -134,7 +134,11 @@ no executor; Jenkins queues suite builds when fewer agents are available.
 At the end the orchestrator collects the test reports of all suite builds into
 its own "Test Result", so every failure of a run shows on one page. The run's
 description names the suites that are not green, and `suite-results.md` (an
-artifact of the run) lists every suite with its result and build.
+artifact of the run) lists every suite with its result and build. Everything a
+suite build archived (test reports, test output, TomEE logs) is copied into the
+run's artifacts under `suites/<suite>/`, so it outlives the suite build, which
+ci-builds discards soon (see below). The suite builds' console logs are not
+copied.
 
 ci-builds deletes completed builds of a job beyond its newest few, whatever the
 job's own build discarder says, so a suite build that finished while later
@@ -144,9 +148,8 @@ does not complete when its suite is done: it marks itself done in its
 description (`[suite done: <result>]`) and keeps running, without an agent,
 until the orchestrator has collected all suites (`[suites collected]` in the
 orchestrator's description, set even when the run fails or is aborted), at
-most 24 hours. The orchestrator
-reads each suite's result from that marker and copies the test reports from the
-still running suite builds. Suite builds that wait like this show as running in
+most 24 hours. The orchestrator reads each suite's result from that marker and
+copies the artifacts from the still running suite builds. Suite builds that wait like this show as running in
 the suite job until the orchestrator run ends.
 
 The orchestrator takes these build parameters:

@@ -105,9 +105,10 @@ def runSuite = { String suiteJob, String suite ->
   return result
 }
 
-// Copies the test reports of every suite build into this run and publishes
-// them, so all failures of a run show up on the orchestrator build, plus a
-// summary table of the suites. Runs from post, so it also reports failed runs.
+// Copies the artifacts of every suite build (test reports, test output and
+// server logs) into this run, archives them under suites/<suite> and publishes
+// the test reports, so all failures of a run show up on the orchestrator
+// build, plus a summary table of the suites. Runs from post, so it also reports failed runs.
 def collectSuites = { String suiteJob ->
   node('ubuntu') {
     deleteDir()
@@ -119,8 +120,8 @@ def collectSuites = { String suiteJob ->
         copyArtifacts(
           projectName: suiteJob,
           selector: specific("${run.number}"),
-          filter: '**/TEST-*.xml',
-          target: "reports/${suite}",
+          filter: '**',
+          target: "suites/${suite}",
           optional: true,
           fingerprintArtifacts: false
         )
@@ -131,8 +132,10 @@ def collectSuites = { String suiteJob ->
       rows << "| ${suite} | ${run.result} | ${run.url ?: '-'} |"
     }
     writeFile(file: 'suite-results.md', text: (['| Suite | Result | Build |', '|---|---|---|'] + rows).join('\n') + '\n')
-    archiveArtifacts(artifacts: 'suite-results.md')
-    junit(testResults: 'reports/**/TEST-*.xml', allowEmptyResults: true)
+    // everything a suite archived (reports, *-output.txt, server logs), kept
+    // here because the suite builds themselves are discarded soon after
+    archiveArtifacts(artifacts: 'suite-results.md,suites/**', allowEmptyArchive: true)
+    junit(testResults: 'suites/**/TEST-*.xml', allowEmptyResults: true)
     currentBuild.description = failed ?
       "${failed.size()} of ${suiteRuns.size()} suites not green: ${failed.join(', ')}" :
       "all ${suiteRuns.size()} suites green"
