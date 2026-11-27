@@ -143,7 +143,8 @@ orchestrator could read it. A running build is never deleted, so a suite build
 does not complete when its suite is done: it marks itself done in its
 description (`[suite done: <result>]`) and keeps running, without an agent,
 until the orchestrator has collected all suites (`[suites collected]` in the
-orchestrator's description) or has finished, at most 24 hours. The orchestrator
+orchestrator's description, set even when the run fails or is aborted), at
+most 24 hours. The orchestrator
 reads each suite's result from that marker and copies the test reports from the
 still running suite builds. Suite builds that wait like this show as running in
 the suite job until the orchestrator run ends.

@@ -29,7 +29,7 @@
 // suite has run and recorded its reports it marks itself done (SUITE_DONE in
 // its description, with its result) and stays running without an agent until
 // the orchestrator has collected every suite (SUITES_COLLECTED in the
-// orchestrator's description) or has finished. Only then may it be discarded.
+// orchestrator's description). Only then may it be discarded.
 
 // Every suite runs inside a container so each TomEE, Derby, LDAP and JavaTest
 // port binds a container-private network namespace: nothing else on the host
@@ -102,7 +102,7 @@ def SUITE_DONE = '[suite done: '
 def SUITES_COLLECTED = '[suites collected]'
 
 // Marks this suite build done and keeps it running until its orchestrator
-// build has collected the results or finished. Holds no agent while waiting.
+// build has collected the results. Holds no agent while waiting.
 def holdForOrchestrator = { ->
   currentBuild.description = "${currentBuild.description ?: ''} ${SUITE_DONE}${currentBuild.currentResult}]".trim()
   def upstreams = params.UPSTREAM_JOB ? currentBuild.upstreamBuilds : []
@@ -114,8 +114,11 @@ def holdForOrchestrator = { ->
   timeout(time: 24, unit: 'HOURS') {
     waitUntil(initialRecurrencePeriod: 15000, quiet: true) {
       try {
-        // a build's duration stays 0 until it has finished
-        return (orchestrator.description ?: '').contains(SUITES_COLLECTED) || orchestrator.duration > 0
+        // The orchestrator sets the marker from post, so also when it fails or
+        // is aborted. (No "has it finished" check: RunWrapper.duration reports
+        // the elapsed time of a running build, and its result can be set
+        // mid-run.)
+        return (orchestrator.description ?: '').contains(SUITES_COLLECTED)
       } catch (e) {
         // the orchestrator build is gone, nothing left to wait for
         return true

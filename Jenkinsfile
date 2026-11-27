@@ -76,13 +76,12 @@ def runSuite = { String suiteJob, String suite ->
         string(name: 'HARNESS_COMMIT', value: harnessCommit),
       ]
     )
-    // the suite build stays running after it is done, so wait for its marker;
-    // a build that completed anyway (e.g. aborted) reports its result instead
+    // The suite build stays running after it is done, so wait for its marker.
+    // It sets the marker from post { always }, so also when it fails or is
+    // aborted. (No "has it finished" check: RunWrapper.duration reports the
+    // elapsed time of a running build, and its result can be set mid-run.)
     waitUntil(initialRecurrencePeriod: 15000, quiet: true) {
       result = suiteDoneResult(run.description)
-      if (!result && run.duration > 0) {
-        result = run.result ?: 'FAILURE'
-      }
       return result != null
     }
   } catch (e) {
