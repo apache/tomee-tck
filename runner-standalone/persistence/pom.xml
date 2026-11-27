@@ -20,8 +20,8 @@
   <name>Jakarta Persistence 3.2 TCK runner</name>
   <description>
     Runs the standalone Jakarta Persistence 3.2 TCK in its standalone
-    (SE) vehicle against EclipseLink, the persistence provider bundled in
-    the TomEE Plume distribution, on the harness Derby database. The
+    (SE) vehicle against the persistence provider the distribution bundles
+    (EclipseLink in Plume, OpenJPA in the others), on the harness Derby database. The
     provider and API jars are staged from the distribution zip so exactly
     the bundled bytes are under test; the signature test checks the
     jakarta.persistence packages of the distribution's combined API jar.
@@ -46,6 +46,13 @@
     <!-- Reviewed known-gap exclusions; point at exclusions/none.txt for a
          full baseline run. -->
     <tck.exclusions.file>${project.basedir}/../exclusions/persistence.txt</tck.exclusions.file>
+    <!-- The provider under test is the one the distribution bundles: EclipseLink in
+         Plume (the defaults below), OpenJPA in the other distributions (the
+         persistence-openjpa profile). -->
+    <persistence.provider.jars>**/lib/eclipselink-*.jar,**/lib/org.eclipse.persistence.*.jar,**/lib/asm-*.jar</persistence.provider.jars>
+    <persistence.provider.class>org.eclipse.persistence.jpa.PersistenceProvider</persistence.provider.class>
+    <persistence.provider.properties>eclipselink.logging.level=OFF</persistence.provider.properties>
+    <persistence.provider.argLine></persistence.provider.argLine>
     <tck.derby.url>jdbc:derby://localhost:${tck.derby.port}/derbyDB;create=true</tck.derby.url>
     <tck.derby.user>cts1</tck.derby.user>
     <tck.derby.password>cts1</tck.derby.password>
@@ -116,7 +123,7 @@
                   <classifier>${tomee.classifier}</classifier>
                   <type>zip</type>
                   <outputDirectory>${project.build.directory}/tomee</outputDirectory>
-                  <includes>**/lib/eclipselink-*.jar,**/lib/org.eclipse.persistence.*.jar,**/lib/asm-*.jar,**/lib/jakartaee-api-*.jar,**/lib/bval-jsr-*.jar,**/lib/el-api.jar,**/lib/jasper-el.jar</includes>
+                  <includes>**/lib/eclipselink-*.jar,**/lib/org.eclipse.persistence.*.jar,**/lib/asm-*.jar,**/lib/openjpa-*.jar,**/lib/xbean-asm9-shaded-*.jar,**/lib/commons-pool2-*.jar,**/lib/jakartaee-api-*.jar,**/lib/bval-jsr-*.jar,**/lib/el-api.jar,**/lib/jasper-el.jar</includes>
                 </artifactItem>
               </artifactItems>
             </configuration>
@@ -159,17 +166,16 @@
               <target>
                 <!-- Comma-separated: surefire additionalClasspathElements. -->
                 <pathconvert pathsep="," property="persistence.provider.classpath">
-                  <fileset dir="${project.build.directory}/tomee">
-                    <include name="**/lib/eclipselink-*.jar"/>
-                    <!-- EclipseLink 5 ships as module jars (org.eclipse.persistence.core, .jpa, .jpa.jpql),
-                         not as the aggregate eclipselink jar -->
-                    <include name="**/lib/org.eclipse.persistence.*.jar"/>
-                    <!-- EclipseLink 5 weaving resolves its ASM abstraction
-                         against the distribution's OW2 ASM jars. -->
-                    <include name="**/lib/asm-*.jar"/>
+                  <fileset dir="${project.build.directory}/tomee" includes="${persistence.provider.jars}">
                     <include name="**/lib/jakartaee-api-*.jar"/>
                     <include name="**/lib/el-api.jar"/>
                     <include name="**/lib/jasper-el.jar"/>
+                  </fileset>
+                </pathconvert>
+                <!-- OpenJPA enhances the TCK entities when they load, through its agent -->
+                <pathconvert pathsep="${path.separator}" property="persistence.openjpa.agent">
+                  <fileset dir="${project.build.directory}/tomee">
+                    <include name="**/lib/openjpa-*.jar"/>
                   </fileset>
                 </pathconvert>
                 <pathconvert pathsep="," property="persistence.validator.classpath">
@@ -228,7 +234,7 @@
             <include>**/Client*.java</include>
             <include>**/*JPASigTest*.java</include>
           </includes>
-          <argLine>-Xmx2g</argLine>
+          <argLine>-Xmx2g ${persistence.provider.argLine}</argLine>
           <additionalClasspathElements>
             <additionalClasspathElement>${persistence.provider.classpath}</additionalClasspathElement>
             <additionalClasspathElement>${persistence.validator.classpath}</additionalClasspathElement>
@@ -238,12 +244,12 @@
             <vehicle>standalone</vehicle>
             <persistence.unit.name>JPATCK</persistence.unit.name>
             <persistence.unit.name.2>JPATCK2</persistence.unit.name.2>
-            <jakarta.persistence.provider>org.eclipse.persistence.jpa.PersistenceProvider</jakarta.persistence.provider>
+            <jakarta.persistence.provider>${persistence.provider.class}</jakarta.persistence.provider>
             <jakarta.persistence.jdbc.driver>org.apache.derby.jdbc.ClientDriver</jakarta.persistence.jdbc.driver>
             <jakarta.persistence.jdbc.url>${tck.derby.url}</jakarta.persistence.jdbc.url>
             <jakarta.persistence.jdbc.user>${tck.derby.user}</jakarta.persistence.jdbc.user>
             <jakarta.persistence.jdbc.password>${tck.derby.password}</jakarta.persistence.jdbc.password>
-            <jpa.provider.implementation.specific.properties>eclipselink.logging.level=OFF</jpa.provider.implementation.specific.properties>
+            <jpa.provider.implementation.specific.properties>${persistence.provider.properties}</jpa.provider.implementation.specific.properties>
             <persistence.second.level.caching.supported>true</persistence.second.level.caching.supported>
             <db.supports.sequence>true</db.supports.sequence>
             <jdbc.db>derby</jdbc.db>
@@ -281,6 +287,23 @@
     </plugins>
   </build>
   <profiles>
+    <profile>
+      <!-- Every distribution but Plume bundles OpenJPA. The provider settings follow
+           the TCK runner of OpenJPA itself (openjpa-integration/tck). -->
+      <id>persistence-openjpa</id>
+      <activation>
+        <property>
+          <name>tomee.classifier</name>
+          <value>!plume</value>
+        </property>
+      </activation>
+      <properties>
+        <persistence.provider.jars>**/lib/openjpa-*.jar,**/lib/xbean-asm9-shaded-*.jar,**/lib/commons-pool2-*.jar</persistence.provider.jars>
+        <persistence.provider.class>org.apache.openjpa.persistence.PersistenceProviderImpl</persistence.provider.class>
+        <persistence.provider.properties>openjpa.jdbc.SynchronizeMappings=buildSchema:openjpa.jdbc.SyncMappingsExcludeTypes=ee.jakarta.tck.persistence.core.entityManager2.DoesNotExist:openjpa.DynamicEnhancementAgent=false:openjpa.RuntimeUnenhancedClasses=supported:openjpa.Compatibility=StrictIdentityValues=true:openjpa.SpecCompliantSchemaGeneration=true:openjpa.Sequence=time</persistence.provider.properties>
+        <persistence.provider.argLine>-javaagent:@{persistence.openjpa.agent}</persistence.provider.argLine>
+      </properties>
+    </profile>
     <profile>
       <!-- The TCK artifacts come from the EFTL distribution installed by
            the matching -install module; keep them out of the default
