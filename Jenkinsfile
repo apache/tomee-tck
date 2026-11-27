@@ -30,22 +30,38 @@ def standaloneSuites = ['annotations', 'di', 'el', 'concurrency', 'data', 'servl
                         'transactions', 'cdi', 'cdi-ee', 'security', 'security-old', 'authentication',
                         'faces', 'faces-old']
 
+// The outcome of every suite build of this run: suite -> [result, number, url].
+// The Report step at the end collects their test reports from it.
+def suiteRuns = [:]
+
 // Triggers one build of the suite job and maps its result onto this run, with
-// a link to the suite build so a red stage leads straight to its report.
+// a link to the suite build so a red stage leads straight to its report. A
+// suite build that cannot be followed (e.g. it was deleted) is reported as LOST
+// instead of aborting the other suites.
 def runSuite = { String suiteJob, String suite ->
-  def run = build(
-    job: suiteJob,
-    wait: true,
-    propagate: false,
-    parameters: [
-      string(name: 'SUITE', value: suite),
-      string(name: 'TOMEE_VERSION', value: tomeeVersion),
-      string(name: 'TOMEE_CLASSIFIER', value: params.TOMEE_CLASSIFIER),
-      string(name: 'UPSTREAM_JOB', value: currentBuild.fullProjectName),
-      string(name: 'UPSTREAM_BUILD', value: env.BUILD_NUMBER),
-      string(name: 'HARNESS_COMMIT', value: harnessCommit),
-    ]
-  )
+  def run = null
+  try {
+    run = build(
+      job: suiteJob,
+      wait: true,
+      propagate: false,
+      parameters: [
+        string(name: 'SUITE', value: suite),
+        string(name: 'TOMEE_VERSION', value: tomeeVersion),
+        string(name: 'TOMEE_CLASSIFIER', value: params.TOMEE_CLASSIFIER),
+        string(name: 'UPSTREAM_JOB', value: currentBuild.fullProjectName),
+        string(name: 'UPSTREAM_BUILD', value: env.BUILD_NUMBER),
+        string(name: 'HARNESS_COMMIT', value: harnessCommit),
+      ]
+    )
+  } catch (e) {
+    suiteRuns[suite] = [result: 'LOST', number: null, url: '']
+    catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+      error("${suite}: LOST (${e.message})")
+    }
+    return 'LOST'
+  }
+  suiteRuns[suite] = [result: run.result, number: run.number, url: run.absoluteUrl]
   def message = "${suite}: ${run.result} ${run.absoluteUrl}"
   if (run.result == 'SUCCESS') {
     echo message
@@ -57,6 +73,45 @@ def runSuite = { String suiteJob, String suite ->
     }
   }
   return run.result
+}
+
+// Copies the test reports of every suite build into this run and publishes
+// them, so all failures of a run show up on the orchestrator build, plus a
+// summary table of the suites. Runs from post, so it also reports failed runs.
+def reportSuites = { String suiteJob ->
+  if (!suiteRuns) {
+    return
+  }
+  node('ubuntu') {
+    deleteDir()
+    def rows = []
+    def failed = []
+    for (String suite : suiteRuns.keySet().sort()) {
+      def run = suiteRuns[suite]
+      if (run.number != null) {
+        copyArtifacts(
+          projectName: suiteJob,
+          selector: specific("${run.number}"),
+          filter: '**/TEST-*.xml',
+          target: "reports/${suite}",
+          optional: true,
+          fingerprintArtifacts: false
+        )
+      }
+      if (run.result != 'SUCCESS') {
+        failed << "${suite} (${run.result})"
+      }
+      rows << "| ${suite} | ${run.result} | ${run.url ?: '-'} |"
+    }
+    writeFile(file: 'suite-results.md', text: (['| Suite | Result | Build |', '|---|---|---|'] + rows).join('\n') + '\n')
+    archiveArtifacts(artifacts: 'suite-results.md')
+    junit(testResults: 'reports/**/TEST-*.xml', allowEmptyResults: true)
+    currentBuild.description = failed ?
+      "${failed.size()} of ${suiteRuns.size()} suites not green: ${failed.join(', ')}" :
+      "all ${suiteRuns.size()} suites green"
+    echo((['Suite results:'] + rows).join('\n'))
+    deleteDir()
+  }
 }
 
 pipeline {
@@ -274,6 +329,14 @@ from xml.etree import ElementTree
             [(suite): { -> stage(suite) { runSuite(params.SUITE_JOB, suite) } }]
           })
         }
+      }
+    }
+  }
+
+  post {
+    always {
+      script {
+        reportSuites(params.SUITE_JOB)
       }
     }
   }

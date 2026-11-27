@@ -133,6 +133,8 @@ pipeline {
     // One orchestrator run starts ~40 builds of this job, so keep enough of
     // them to cover the orchestrator's own retention.
     buildDiscarder(logRotator(daysToKeepStr: '14', numToKeepStr: '500'))
+    // lets the orchestrator collect the test reports of this build
+    copyArtifactPermission('main-tck-pipeline')
     skipDefaultCheckout()
   }
 

@@ -131,6 +131,12 @@ TomEE logs, and a red suite can be rerun on its own with "Rebuild" on its suite
 build. The orchestrator's branches only wait for the suite builds, so they hold
 no executor; Jenkins queues suite builds when fewer agents are available.
 
+At the end the orchestrator collects the test reports of all suite builds into
+its own "Test Result", so every failure of a run shows on one page. The run's
+description names the suites that are not green, and `suite-results.md` (an
+artifact of the run) lists every suite with its result and build. The suite job
+has to keep enough builds for that: a full run starts about 40 of them.
+
 The orchestrator takes these build parameters:
 
 | Parameter | Default | Meaning |
