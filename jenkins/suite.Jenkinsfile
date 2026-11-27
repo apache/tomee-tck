@@ -21,6 +21,15 @@
 // Started by hand without UPSTREAM_JOB, the suite resolves TOMEE_VERSION (or
 // the pom's snapshot when that is empty too) from the remote repositories
 // instead of an orchestrator build.
+//
+// ci-builds deletes completed builds of a job beyond its newest few, whatever
+// the job's own build discarder says, so a suite build that finished while
+// later suites of the same run were still going was deleted before the
+// orchestrator could read it. A running build is never deleted, so once the
+// suite has run and recorded its reports it marks itself done (SUITE_DONE in
+// its description, with its result) and stays running without an agent until
+// the orchestrator has collected every suite (SUITES_COLLECTED in the
+// orchestrator's description) or has finished. Only then may it be discarded.
 
 // Every suite runs inside a container so each TomEE, Derby, LDAP and JavaTest
 // port binds a container-private network namespace: nothing else on the host
@@ -88,8 +97,35 @@ def reports = [
 def kind = ''
 def id = ''
 
+// Markers shared with the orchestrator (Jenkinsfile).
+def SUITE_DONE = '[suite done: '
+def SUITES_COLLECTED = '[suites collected]'
+
+// Marks this suite build done and keeps it running until its orchestrator
+// build has collected the results or finished. Holds no agent while waiting.
+def holdForOrchestrator = { ->
+  currentBuild.description = "${currentBuild.description ?: ''} ${SUITE_DONE}${currentBuild.currentResult}]".trim()
+  def upstreams = params.UPSTREAM_JOB ? currentBuild.upstreamBuilds : []
+  if (!upstreams) {
+    return
+  }
+  def orchestrator = upstreams[0]
+  echo "Waiting for ${orchestrator.fullDisplayName} to collect this suite"
+  timeout(time: 24, unit: 'HOURS') {
+    waitUntil(initialRecurrencePeriod: 15000, quiet: true) {
+      try {
+        // a build's duration stays 0 until it has finished
+        return (orchestrator.description ?: '').contains(SUITES_COLLECTED) || orchestrator.duration > 0
+      } catch (e) {
+        // the orchestrator build is gone, nothing left to wait for
+        return true
+      }
+    }
+  }
+}
+
 pipeline {
-  agent { label 'ubuntu' }
+  agent none
 
   parameters {
     string(
@@ -143,107 +179,123 @@ pipeline {
   }
 
   stages {
-    stage('Prepare') {
-      steps {
-        deleteDir()
-        script {
-          def parts = params.SUITE.trim().split('/')
-          if (parts.length != 2 || !(parts[0] in ['smoke', 'platform', 'standalone']) || !parts[1]) {
-            error("SUITE must be smoke/<jdk>, platform/<partition> or standalone/<id>, got '${params.SUITE}'")
-          }
-          kind = parts[0]
-          id = parts[1]
-          if (kind == 'smoke' && !smokeImages.containsKey(id)) {
-            error("Unknown smoke JDK '${id}'; supported: ${smokeImages.keySet().join(', ')}")
-          }
+    stage('Suite') {
+      agent { label 'ubuntu' }
+      stages {
+        stage('Prepare') {
+          steps {
+            deleteDir()
+            script {
+              def parts = params.SUITE.trim().split('/')
+              if (parts.length != 2 || !(parts[0] in ['smoke', 'platform', 'standalone']) || !parts[1]) {
+                error("SUITE must be smoke/<jdk>, platform/<partition> or standalone/<id>, got '${params.SUITE}'")
+              }
+              kind = parts[0]
+              id = parts[1]
+              if (kind == 'smoke' && !smokeImages.containsKey(id)) {
+                error("Unknown smoke JDK '${id}'; supported: ${smokeImages.keySet().join(', ')}")
+              }
 
-          currentBuild.displayName = "#${env.BUILD_NUMBER} ${params.SUITE}"
-          currentBuild.description = params.UPSTREAM_JOB ?
-            "TomEE ${params.TOMEE_VERSION} (${params.TOMEE_CLASSIFIER}) from ${params.UPSTREAM_JOB} #${params.UPSTREAM_BUILD}" :
-            "TomEE ${params.TOMEE_VERSION ?: 'snapshot'} (${params.TOMEE_CLASSIFIER})"
+              currentBuild.displayName = "#${env.BUILD_NUMBER} ${params.SUITE}"
+              currentBuild.description = params.UPSTREAM_JOB ?
+                "TomEE ${params.TOMEE_VERSION} (${params.TOMEE_CLASSIFIER}) from ${params.UPSTREAM_JOB} #${params.UPSTREAM_BUILD}" :
+                "TomEE ${params.TOMEE_VERSION ?: 'snapshot'} (${params.TOMEE_CLASSIFIER})"
 
-          if (params.HARNESS_COMMIT) {
-            checkout scmGit(branches: [[name: params.HARNESS_COMMIT]], userRemoteConfigs: scm.userRemoteConfigs)
-          } else {
-            checkout scm
+              if (params.HARNESS_COMMIT) {
+                checkout scmGit(branches: [[name: params.HARNESS_COMMIT]], userRemoteConfigs: scm.userRemoteConfigs)
+              } else {
+                checkout scm
+              }
+
+              // The orchestrator archived the org/apache/tomee slice of its
+              // workspace repository under the same relative path, so it lands
+              // where the Maven wrapper's ${HOME}/.m2/repository points once HOME
+              // is the workspace (see Run).
+              if (params.UPSTREAM_JOB) {
+                copyArtifacts(
+                  projectName: params.UPSTREAM_JOB,
+                  selector: specific(params.UPSTREAM_BUILD),
+                  filter: '.m2/repository/org/apache/tomee/**',
+                  fingerprintArtifacts: false
+                )
+              }
+            }
           }
+        }
 
-          // The orchestrator archived the org/apache/tomee slice of its
-          // workspace repository under the same relative path, so it lands
-          // where the Maven wrapper's ${HOME}/.m2/repository points once HOME
-          // is the workspace (see Run).
-          if (params.UPSTREAM_JOB) {
-            copyArtifacts(
-              projectName: params.UPSTREAM_JOB,
-              selector: specific(params.UPSTREAM_BUILD),
-              filter: '.m2/repository/org/apache/tomee/**',
-              fingerprintArtifacts: false
-            )
+        // Inside the container the image's own JDK is used
+        // (JAVA_HOME=/opt/java/openjdk), never a host tool(...) install, and
+        // checkout/archive/junit/deleteDir stay on the node, around the container.
+        // HOME points at the workspace: .inside() runs the container as the host
+        // uid, which has no passwd entry in the image, so HOME otherwise resolves
+        // to / and the Maven wrapper's ${HOME}/.m2 default lands on an unwritable
+        // //.m2. With the override, the wrapper dist and local repo live under the
+        // workspace, populated from scratch each build and removed by deleteDir().
+        stage('Run') {
+          steps {
+            script {
+              def image = jdk21Image
+              def dockerArgs = ''
+              def command
+              if (kind == 'smoke') {
+                image = smokeImages[id]
+                command = 'runner-smoke/run-smoke-suite.sh'
+              } else if (kind == 'platform') {
+                // a plain loop rather than collection methods with closures, which matched no row here
+                def row = null
+                def partitions = []
+                for (String line : readFile('runner-webprofile/platform-suite.tsv').readLines()) {
+                  if (!line.trim() || line.startsWith('#')) {
+                    continue
+                  }
+                  String[] columns = line.split('\t')
+                  partitions << columns[0].trim()
+                  if (columns[0].trim() == id.toString().trim()) {
+                    row = columns
+                    break
+                  }
+                }
+                if (row == null) {
+                  error("Unknown Platform partition '${id}'; available: ${partitions.join(', ')} " +
+                        "(runner-webprofile/platform-suite.tsv)")
+                }
+                command = "runner-webprofile/run-platform-suite.sh ${row[2]} ${id}"
+              } else {
+                if (id == 'faces') {
+                  image = facesImage
+                  dockerArgs = '--shm-size=2g'
+                }
+                command = "runner-standalone/run-standalone-suite.sh ${id}"
+              }
+
+              def environment = ["HOME=${env.WORKSPACE}",
+                                 'JAVA_HOME=/opt/java/openjdk',
+                                 'PATH+JDK=/opt/java/openjdk/bin',
+                                 "TOMEE_CLASSIFIER=${params.TOMEE_CLASSIFIER}"]
+              if (params.TOMEE_VERSION) {
+                environment << "TOMEE_VERSION=${params.TOMEE_VERSION}"
+              }
+
+              timeout(time: timeouts[params.SUITE.trim()] ?: timeouts[kind], unit: 'MINUTES') {
+                docker.image(image).inside(dockerArgs) {
+                  withEnv(environment) {
+                    sh command
+                  }
+                }
+              }
+            }
           }
         }
       }
-    }
-
-    // Inside the container the image's own JDK is used
-    // (JAVA_HOME=/opt/java/openjdk), never a host tool(...) install, and
-    // checkout/archive/junit/deleteDir stay on the node, around the container.
-    // HOME points at the workspace: .inside() runs the container as the host
-    // uid, which has no passwd entry in the image, so HOME otherwise resolves
-    // to / and the Maven wrapper's ${HOME}/.m2 default lands on an unwritable
-    // //.m2. With the override, the wrapper dist and local repo live under the
-    // workspace, populated from scratch each build and removed by deleteDir().
-    stage('Run') {
-      steps {
-        script {
-          def image = jdk21Image
-          def dockerArgs = ''
-          def command
-          if (kind == 'smoke') {
-            image = smokeImages[id]
-            command = 'runner-smoke/run-smoke-suite.sh'
-          } else if (kind == 'platform') {
-            // a plain loop rather than collection methods with closures, which matched no row here
-            def row = null
-            def partitions = []
-            for (String line : readFile('runner-webprofile/platform-suite.tsv').readLines()) {
-              if (!line.trim() || line.startsWith('#')) {
-                continue
-              }
-              String[] columns = line.split('\t')
-              partitions << columns[0].trim()
-              if (columns[0].trim() == id.toString().trim()) {
-                row = columns
-                break
-              }
-            }
-            if (row == null) {
-              error("Unknown Platform partition '${id}'; available: ${partitions.join(', ')} " +
-                    "(runner-webprofile/platform-suite.tsv)")
-            }
-            command = "runner-webprofile/run-platform-suite.sh ${row[2]} ${id}"
-          } else {
-            if (id == 'faces') {
-              image = facesImage
-              dockerArgs = '--shm-size=2g'
-            }
-            command = "runner-standalone/run-standalone-suite.sh ${id}"
-          }
-
-          def environment = ["HOME=${env.WORKSPACE}",
-                             'JAVA_HOME=/opt/java/openjdk',
-                             'PATH+JDK=/opt/java/openjdk/bin',
-                             "TOMEE_CLASSIFIER=${params.TOMEE_CLASSIFIER}"]
-          if (params.TOMEE_VERSION) {
-            environment << "TOMEE_VERSION=${params.TOMEE_VERSION}"
-          }
-
-          timeout(time: timeouts[params.SUITE.trim()] ?: timeouts[kind], unit: 'MINUTES') {
-            docker.image(image).inside(dockerArgs) {
-              withEnv(environment) {
-                sh command
-              }
+      post {
+        always {
+          script {
+            if (kind) {
+              archiveArtifacts(artifacts: reports[kind].archive, allowEmptyArchive: true)
+              junit(testResults: reports[kind].junit, allowEmptyResults: true)
             }
           }
+          deleteDir()
         }
       }
     }
@@ -252,12 +304,8 @@ pipeline {
   post {
     always {
       script {
-        if (kind) {
-          archiveArtifacts(artifacts: reports[kind].archive, allowEmptyArchive: true)
-          junit(testResults: reports[kind].junit, allowEmptyResults: true)
-        }
+        holdForOrchestrator()
       }
-      deleteDir()
     }
   }
 }

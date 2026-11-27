@@ -134,8 +134,19 @@ no executor; Jenkins queues suite builds when fewer agents are available.
 At the end the orchestrator collects the test reports of all suite builds into
 its own "Test Result", so every failure of a run shows on one page. The run's
 description names the suites that are not green, and `suite-results.md` (an
-artifact of the run) lists every suite with its result and build. The suite job
-has to keep enough builds for that: a full run starts about 40 of them.
+artifact of the run) lists every suite with its result and build.
+
+ci-builds deletes completed builds of a job beyond its newest few, whatever the
+job's own build discarder says, so a suite build that finished while later
+suites of the same run were still going used to be gone before the
+orchestrator could read it. A running build is never deleted, so a suite build
+does not complete when its suite is done: it marks itself done in its
+description (`[suite done: <result>]`) and keeps running, without an agent,
+until the orchestrator has collected all suites (`[suites collected]` in the
+orchestrator's description) or has finished, at most 24 hours. The orchestrator
+reads each suite's result from that marker and copies the test reports from the
+still running suite builds. Suite builds that wait like this show as running in
+the suite job until the orchestrator run ends.
 
 The orchestrator takes these build parameters:
 
@@ -203,11 +214,11 @@ labelled `ubuntu` with Docker. There are no `ephemeral` agents on ci-builds.
 - Another TomEE: set `TOMEE_REF` to a tag, branch, or commit, and
   `TOMEE_REPO_URL` to a fork for an unmerged change; `TOMEE_CLASSIFIER`
   selects the distribution.
-- Rerun one suite of a recent run: open its `main-tck-suite` build (linked
-  from the orchestrator's stage log and named after the suite) and use
-  "Rebuild". It reuses the orchestrator's TomEE build and harness commit, as
-  long as that orchestrator build is one of the last three, which keep their
-  archive.
+- Rerun one suite: start `main-tck-pipeline` with `SUITES` set to that
+  suite. "Rebuild" on a `main-tck-suite` build also works, reusing the
+  orchestrator's TomEE build and harness commit, but only while ci-builds
+  still keeps that suite build and the orchestrator build is one of the last
+  three, which keep their archive.
 - Run one suite without an orchestrator build: start `main-tck-suite` with
   `SUITE` set and `UPSTREAM_JOB` empty. It then resolves `TOMEE_VERSION`
   (or the poms' snapshot) from the remote repositories.

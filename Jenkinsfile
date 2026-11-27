@@ -34,16 +34,38 @@ def standaloneSuites = ['annotations', 'di', 'el', 'concurrency', 'data', 'servl
 // The Report step at the end collects their test reports from it.
 def suiteRuns = [:]
 
-// Triggers one build of the suite job and maps its result onto this run, with
-// a link to the suite build so a red stage leads straight to its report. A
-// suite build that cannot be followed (e.g. it was deleted) is reported as LOST
-// instead of aborting the other suites.
+// Markers shared with the suite job (jenkins/suite.Jenkinsfile). ci-builds
+// deletes completed builds of a job beyond its newest few, whatever the job's
+// own build discarder says, so a suite build must not complete before this run
+// has read it. A suite build therefore marks itself done in its description
+// (SUITE_DONE plus its result) and keeps running, without an agent, until this
+// run has collected all suites and says so in its own description
+// (SUITES_COLLECTED), or has finished.
+def SUITE_DONE = '[suite done: '
+def SUITES_COLLECTED = '[suites collected]'
+
+// Reads the result a suite build reported with SUITE_DONE, or null.
+def suiteDoneResult = { String description ->
+  def text = description ?: ''
+  def start = text.lastIndexOf(SUITE_DONE)
+  if (start < 0) {
+    return null
+  }
+  def end = text.indexOf(']', start)
+  return end < 0 ? null : text.substring(start + SUITE_DONE.length(), end).trim()
+}
+
+// Triggers one build of the suite job, waits until it reports itself done and
+// maps its result onto this run, with a link to the suite build so a red stage
+// leads straight to its report. A suite build that cannot be followed (e.g. it
+// was deleted) is reported as LOST instead of aborting the other suites.
 def runSuite = { String suiteJob, String suite ->
   def run = null
+  def result = null
   try {
     run = build(
       job: suiteJob,
-      wait: true,
+      waitForStart: true,
       propagate: false,
       parameters: [
         string(name: 'SUITE', value: suite),
@@ -54,34 +76,40 @@ def runSuite = { String suiteJob, String suite ->
         string(name: 'HARNESS_COMMIT', value: harnessCommit),
       ]
     )
+    // the suite build stays running after it is done, so wait for its marker;
+    // a build that completed anyway (e.g. aborted) reports its result instead
+    waitUntil(initialRecurrencePeriod: 15000, quiet: true) {
+      result = suiteDoneResult(run.description)
+      if (!result && run.duration > 0) {
+        result = run.result ?: 'FAILURE'
+      }
+      return result != null
+    }
   } catch (e) {
-    suiteRuns[suite] = [result: 'LOST', number: null, url: '']
+    suiteRuns[suite] = [result: 'LOST', number: run?.number, url: '']
     catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
       error("${suite}: LOST (${e.message})")
     }
     return 'LOST'
   }
-  suiteRuns[suite] = [result: run.result, number: run.number, url: run.absoluteUrl]
-  def message = "${suite}: ${run.result} ${run.absoluteUrl}"
-  if (run.result == 'SUCCESS') {
+  suiteRuns[suite] = [result: result, number: run.number, url: run.absoluteUrl]
+  def message = "${suite}: ${result} ${run.absoluteUrl}"
+  if (result == 'SUCCESS') {
     echo message
-  } else if (run.result == 'UNSTABLE') {
+  } else if (result == 'UNSTABLE') {
     unstable(message)
   } else {
     catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
       error(message)
     }
   }
-  return run.result
+  return result
 }
 
 // Copies the test reports of every suite build into this run and publishes
 // them, so all failures of a run show up on the orchestrator build, plus a
 // summary table of the suites. Runs from post, so it also reports failed runs.
-def reportSuites = { String suiteJob ->
-  if (!suiteRuns) {
-    return
-  }
+def collectSuites = { String suiteJob ->
   node('ubuntu') {
     deleteDir()
     def rows = []
@@ -111,6 +139,19 @@ def reportSuites = { String suiteJob ->
       "all ${suiteRuns.size()} suites green"
     echo((['Suite results:'] + rows).join('\n'))
     deleteDir()
+  }
+}
+
+// Collects the suites (see collectSuites) and then releases the suite builds.
+def reportSuites = { String suiteJob ->
+  if (!suiteRuns) {
+    return
+  }
+  try {
+    collectSuites(suiteJob)
+  } finally {
+    // releases the suite builds, which wait for this marker (see SUITE_DONE)
+    currentBuild.description = "${currentBuild.description ?: ''} ${SUITES_COLLECTED}".trim()
   }
 }
 
