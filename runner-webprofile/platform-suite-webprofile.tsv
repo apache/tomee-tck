@@ -2,4 +2,4 @@
 # TOMEE_CLASSIFIER=webprofile (the OpenJPA-based ZIP). Rows replace the base
 # row with the same id; only the persistence expectations differ.
 # id	artifact	protocol	junit_tag_expression	source_classes	expected_executed_classes	failsafe_include
-persistence-javatest	persistence-platform-tck-tests	javatest	web & tck-javatest	450	201	**/*Test.java
+persistence-javatest	persistence-platform-tck-tests	javatest	web & tck-javatest	450	203	**/*Test.java

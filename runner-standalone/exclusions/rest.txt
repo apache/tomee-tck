@@ -7,16 +7,12 @@
 # (org.apache.cxf.transport.http.forceURLConnection=true); the async conduit's
 # no-entity handling — tracked upstream as CXF-9039 — otherwise fails the
 # getLength()/hasEntity() assertions. The 3 tests below are TomEE/CXF
-# product results. Reviewed exclusions keep the remaining suite runnable;
+# product results; the two Feature/DynamicFeature discovery tests are re-enabled
+# since TOMEE-4643. Reviewed exclusions keep the remaining suite runnable;
 # they are not compatibility passes.
 #
 # Format: maven-surefire excludesFile patterns, applied through
 # -Dtck.exclusions.file (see runner-standalone/README.md).
-
-# REST 3.1 automatic discovery of Feature/DynamicFeature implementations
-# through META-INF/services is not implemented (TOMEE-4321, CXF-9005).
-**/ee/jakarta/tck/ws/rs/jaxrs31/spec/extensions/JAXRSClientIT.java#featureIsRegisteredTest
-**/ee/jakarta/tck/ws/rs/jaxrs31/spec/extensions/JAXRSClientIT.java#dynamicFeatureIsRegisteredTest
 
 # A request to a path only matching the superclass @Path must answer 404;
 # TomEE/CXF answers 405.

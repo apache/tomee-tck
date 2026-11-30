@@ -9,14 +9,6 @@
 **/transactional/ClientEjbliteservletTest.java
 **/transactional/ClientEjbliteservlet2Test.java
 
-# The rollback, setRollbackOnly, and timeout API classes are order-dependent on
-# TomEE: expected IllegalStateException/RollbackException outcomes are missed,
-# and a timed-out transaction can remain associated with the request thread so
-# the following begin() receives NotSupportedException. Both JSP and servlet
-# vehicles reproduce the shared transaction-manager state leak.
-**/usertransaction/rollback/UserRollbackClientJspTest.java
-**/usertransaction/rollback/UserRollbackClientServletTest.java
-**/usertransaction/setrollbackonly/UserSetRollbackOnlyClientJspTest.java
-**/usertransaction/setrollbackonly/UserSetRollbackOnlyClientServletTest.java
-**/usertransaction/settransactiontimeout/UserSetTransactionTimeoutClientJspTest.java
-**/usertransaction/settransactiontimeout/UserSetTransactionTimeoutClientServletTest.java
+# The rollback, setRollbackOnly and timeout UserTransaction classes (JSP and
+# servlet vehicles) are re-enabled: the request-thread transaction leak behind
+# them is fixed by TOMEE-4652.

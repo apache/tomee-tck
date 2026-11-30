@@ -166,8 +166,6 @@
 **/ee/jakarta/tck/persistence/core/entityManagerFactory/Client1PuservletTest.java
 **/ee/jakarta/tck/persistence/core/entityManagerFactory/Client3PmservletTest.java
 **/ee/jakarta/tck/persistence/core/entityManagerFactory/Client3PuservletTest.java
-**/ee/jakarta/tck/persistence/core/entityManagerFactoryCloseExceptions/ClientPmservletTest.java
-**/ee/jakarta/tck/persistence/core/entityManagerFactoryCloseExceptions/ClientPuservletTest.java
 **/ee/jakarta/tck/persistence/core/entitytest/apitests/ClientPmservletTest.java
 **/ee/jakarta/tck/persistence/core/entitytest/apitests/ClientPuservletTest.java
 **/ee/jakarta/tck/persistence/core/entitytest/bigdecimal/ClientPmservletTest.java

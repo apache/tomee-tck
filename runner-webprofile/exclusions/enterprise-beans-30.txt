@@ -12,9 +12,10 @@
 **/singleton/concurrency/bean/JsfClientEjblitejsfTest.java
 **/singleton/lifecycle/interceptor/JsfClientEjblitejsfTest.java
 
-# TomEE exposes java:comp as mutable: bind/rebind/rename operations succeed
-# where the EJB naming-context contract requires OperationNotSupportedException.
-**/naming/context/*Test.java
+# The naming/context write tests are re-enabled: the run sets
+# openejb.forceReadOnlyAppNamingContext=true (TOMEE-4654), which makes java:comp
+# read-only as the EJB naming-context contract requires. The JSP vehicle stays
+# out through the Jakarta Tags rule above.
 
 # A failed CDI/EJB deployment leaves deployment IDs registered in TomEE. The
 # following related applications then fail with DuplicateDeploymentIdException

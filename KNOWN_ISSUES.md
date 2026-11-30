@@ -69,10 +69,10 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
    fail to start and every method in each class errors on the missing
    deployment URL. 2 class entries (12 methods) in
    [servlet.txt](runner-standalone/exclusions/servlet.txt).
-3. **RESTful Web Services 4.0** — REST 3.1 `META-INF/services` discovery of
-   `Feature`/`DynamicFeature` is not implemented (TOMEE-4321, CXF-9005), and
-   a request to a path only matching the superclass `@Path` answers 405
-   where the spec requires 404. 3 entries in
+3. **RESTful Web Services 4.0** — a request to a path only matching the
+   superclass `@Path` answers 405 where the spec requires 404. (REST 3.1
+   `META-INF/services` discovery of `Feature`/`DynamicFeature` is fixed by
+   TOMEE-4643; its two tests are re-enabled, pending a re-run.) 1 entry in
    [rest.txt](runner-standalone/exclusions/rest.txt). The runner sets
    `openejb.jaxrs.fail-on-constrainedto=false` in the server JVM — TomEE's
    strict default rejects deployments bundling a
@@ -111,24 +111,28 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
      inline "Init called" script a different number of times than expected; the
      TCK source itself notes this appears under Chrome and passes under HtmlUnit
      (`Issue2162IT`).
-5. **Jakarta Security** — the BASIC mechanism answers 401 for valid
-   credentials in the decorated/custom-handler variants, and both OpenID
-   default modules fail token validation.
+5. **Jakarta Security** — both OpenID default modules fail token
+   validation. (The BASIC mechanism answering 401 for valid credentials in
+   the decorated/custom-handler variants is fixed by TOMEE-4648; those tests
+   are re-enabled, pending a re-run.)
    [security.txt](runner-standalone/exclusions/security.txt). The `security`
    runner drives the reactor's modern Arquillian app modules plus the signature
    test; the reactor's `old-tck` module (legacy JavaTest suite,
    `com.sun.ts.tests.securityapi`) is run by the separate `security-old` runner.
-6. **Persistence integration** — undeploy calls `close()` on an
-   already-closed `EntityManagerFactory` (fails the
-   `entityManagerFactoryCloseExceptions` vehicles), and the Jakarta
+6. **Persistence integration** — the Jakarta
    Persistence 3.2 CDI qualifier beans (`EntityManagerFactory`/
    `EntityManager` etc. from `persistence.xml`) are not registered
-   (`ServletEMLookupTest`). Affects Plume and webprofile alike.
+   (`ServletEMLookupTest`, TOMEE-4661). Affects Plume and webprofile alike.
+   (Undeploy calling `close()` on an already-closed `EntityManagerFactory`
+   is fixed by TOMEE-4650; the `entityManagerFactoryCloseExceptions`
+   vehicles are re-enabled, pending a re-run.)
 7. **Jakarta Tags TLD registration** — the `jakarta.tags.*` URIs of the
    replacement Jakarta Tags 3.0 jar are not exposed to applications; all 50
    Tags classes plus the EJB-Lite JSP vehicles fail as collateral.
 8. **Transactions — cross-request `UserTransaction` state leakage across
-   pooled servlet requests.** A `UserTransaction` a servlet/jsp request leaves
+   pooled servlet requests.** Fixed by TOMEE-4652 (the leftover transaction
+   is rolled back at the end of the request); the standalone exclusions and
+   the platform `usertransaction` classes are re-enabled, pending a re-run. A `UserTransaction` a servlet/jsp request leaves
    in a non-clean state poisons the next request served on the same pooled
    Tomcat exec thread; the victim sees an `IllegalStateException` that is not
    thrown (or an unexpected exception). It is a leaker/victim pair — the same
@@ -149,9 +153,11 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
    Platform catalog additionally shows CDI `@Transactional` interceptors
    failing propagation, rollback-rule, and `TransactionScoped` assertions.
 9. **Enterprise Beans** — timer callbacks expose incomplete/not-retried
-   transactions, `java:comp` is mutable where the spec requires
-   `OperationNotSupportedException`, and failed CDI/EJB deployments leak
-   deployment IDs (`DuplicateDeploymentIdException` in later apps).
+   transactions, and failed CDI/EJB deployments leak deployment IDs
+   (`DuplicateDeploymentIdException` in later apps). (`java:comp` being
+   mutable is fixed by TOMEE-4654 behind `openejb.forceReadOnlyAppNamingContext`,
+   which the Platform run now sets; the `naming/context` vehicles are
+   re-enabled, pending a re-run.)
 10. **webprofile ZIP signature leak** — the combined `jakartaee-api` jar
     exposes Jakarta Batch and Messaging packages although `javaee.level=web`
     does not declare them; strip them or declare and certify them.
