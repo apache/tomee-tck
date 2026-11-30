@@ -333,6 +333,19 @@
   </build>
 
   <profiles>
+    <!-- The mail runner's embedded Apache James 3.9 (the server Apache
+         Geronimo Mail certifies with) is built for Java 21, so the module
+         only joins the reactor on JDK 21+; the rest of the tree still builds
+         on 17. -->
+    <profile>
+      <id>mail-runner</id>
+      <activation>
+        <jdk>[21,)</jdk>
+      </activation>
+      <modules>
+        <module>mail</module>
+      </modules>
+    </profile>
     <profile>
       <id>standalone-tck</id>
       <activation>

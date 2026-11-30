@@ -14,7 +14,9 @@
 # binds and passes them as the documented -D overrides
 # (-Dtomee.http.port/-Dtomee.https.port/-Dtomee.shutdown.port for the TomEE
 # container, -Dtck.derby.port for Derby, -Dtck.harness.log.port for the
-# JavaTest harness log listener); a caller-supplied -D always wins. The
+# JavaTest harness log listener, -Dtck.smtp.port/-Dtck.imap.port/
+# -Dtck.control.port for the mail runner's embedded James); a caller-supplied
+# -D always wins. The
 # security source reactor still assumes its fixed ports. Selection matters
 # because the Arquillian adapter silently attaches to any server already on
 # the port, so a foreign server on 8080 would make a runner look green.
@@ -71,7 +73,7 @@ Usage: run-standalone-suite.sh <id> [extra mvn args]
 Runners: annotations, concurrency, data, di, el, cdi, cdi-ee, servlet,
          pages, rest, validation, websocket, jsonp, jsonb, debugging,
          persistence, transactions, security, security-old, authentication,
-         faces, faces-old
+         faces, faces-old, mail (JDK 21+)
 See runner-standalone/README.md for per-TCK status.
 EOF
   exit 2
@@ -84,10 +86,25 @@ EOF
 GOAL=test
 case "$ID" in
   ''|*-install|tck-common|exclusions|*/*|.*) usage ;;
-  security|security-old|authentication|faces|faces-old|transactions)
+  security|security-old|authentication|faces|faces-old|transactions|mail)
     GOAL=verify ;;
 esac
 [ -f "$SCRIPT_DIR/$ID/pom.xml" ] || usage
+
+# The mail runner's embedded Apache James 3.9 is built for Java 21; its
+# module only joins the reactor on JDK 21+ (runner-standalone/pom.xml), so
+# say that instead of letting Maven report a module missing from the reactor.
+if [ "$ID" = mail ]; then
+  JAVA_CMD=java
+  if [ -n "${JAVA_HOME:-}" ]; then JAVA_CMD="$JAVA_HOME/bin/java"; fi
+  JAVA_SPEC=$("$JAVA_CMD" -XshowSettings:properties -version 2>&1 |
+    sed -n 's/^ *java.specification.version = //p' | head -1)
+  case "${JAVA_SPEC:-}" in
+    1.*|''|[0-9]|1[0-9]|20)
+      echo "run-standalone-suite: the mail runner needs JDK 21+ (its embedded Apache James 3.9 is built for Java 21); $JAVA_CMD is ${JAVA_SPEC:-unknown}" >&2
+      exit 2 ;;
+  esac
+fi
 
 MODULES="runner-standalone/$ID"
 if [ -f "$SCRIPT_DIR/$ID-install/pom.xml" ]; then
@@ -103,13 +120,14 @@ shift
 SELECT_PORT="$ROOT_DIR/environment/ports/select-free-port.sh"
 arg_value() { prefix=$1; shift; v=''; for a in "$@"; do case $a in "$prefix"*) v=${a#"$prefix"} ;; esac; done; printf '%s' "$v"; }
 
-NEED_TOMEE=no NEED_DERBY=no NEED_HARNESS=no NEED_HTTP_ONLY=no HARNESS_PREF=2000
+NEED_TOMEE=no NEED_DERBY=no NEED_HARNESS=no NEED_HTTP_ONLY=no NEED_MAIL=no HARNESS_PREF=2000
 case "$ID" in
   concurrency|data|servlet|pages|rest|validation|websocket|cdi|cdi-ee) NEED_TOMEE=yes; NEED_DERBY=yes ;;
   persistence) NEED_DERBY=yes ;;
   transactions|faces-old) NEED_TOMEE=yes; NEED_HARNESS=yes ;;
   security-old) NEED_TOMEE=yes; NEED_DERBY=yes; NEED_HARNESS=yes; HARNESS_PREF=2100 ;;
   authentication|faces) NEED_HTTP_ONLY=yes ;;
+  mail) NEED_MAIL=yes ;;
   # security: the downloaded reactor pins 8080/8443/8005/33389; its pom
   # asserts them free instead (no selection possible).
   # annotations, di, el, jsonp, jsonb, debugging: no ports.
@@ -154,8 +172,22 @@ if [ "$NEED_HARNESS" = yes ]; then
     HARNESS=$(sh "$SELECT_PORT" "$HARNESS_PREF" $RESERVED ${HTTP:-} ${HTTPS:-} ${SHUTDOWN:-} ${DERBY:-}); set -- "$@" "-Dtck.harness.log.port=$HARNESS"; selected=yes
   fi
 fi
+if [ "$NEED_MAIL" = yes ]; then
+  SMTP=$(arg_value -Dtck.smtp.port= "$@")
+  if [ -z "$SMTP" ]; then
+    SMTP=$(sh "$SELECT_PORT" 1025 $RESERVED); set -- "$@" "-Dtck.smtp.port=$SMTP"; selected=yes
+  fi
+  IMAP=$(arg_value -Dtck.imap.port= "$@")
+  if [ -z "$IMAP" ]; then
+    IMAP=$(sh "$SELECT_PORT" 1143 $RESERVED $SMTP); set -- "$@" "-Dtck.imap.port=$IMAP"; selected=yes
+  fi
+  CONTROL=$(arg_value -Dtck.control.port= "$@")
+  if [ -z "$CONTROL" ]; then
+    CONTROL=$(sh "$SELECT_PORT" 11300 $RESERVED $SMTP $IMAP); set -- "$@" "-Dtck.control.port=$CONTROL"; selected=yes
+  fi
+fi
 if [ "$selected" = yes ]; then
-  echo "run-standalone-suite: selected ports http=${HTTP:-} https=${HTTPS:-} shutdown=${SHUTDOWN:-} derby=${DERBY:-} harness=${HARNESS:-}" >&2
+  echo "run-standalone-suite: selected ports http=${HTTP:-} https=${HTTPS:-} shutdown=${SHUTDOWN:-} derby=${DERBY:-} harness=${HARNESS:-} smtp=${SMTP:-} imap=${IMAP:-} control=${CONTROL:-}" >&2
 fi
 
 # No exec: the JavaTest suites need post-processing after Maven returns,

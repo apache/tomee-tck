@@ -28,7 +28,7 @@ def harnessCommit = ''
 def standaloneSuites = ['annotations', 'di', 'el', 'concurrency', 'data', 'servlet', 'pages', 'rest',
                         'validation', 'websocket', 'jsonp', 'jsonb', 'debugging', 'persistence',
                         'transactions', 'cdi', 'cdi-ee', 'security', 'security-old', 'authentication',
-                        'faces', 'faces-old']
+                        'faces', 'faces-old', 'mail']
 
 // The outcome of every suite build of this run: suite -> [result, number, url].
 // The Report step at the end collects their test reports from it.

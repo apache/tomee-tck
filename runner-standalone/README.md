@@ -17,7 +17,9 @@ The Derby port is overridable everywhere through `-Dtck.derby.port`; the
 `-Dtomee.http.port`, `-Dtomee.https.port`, and `-Dtomee.shutdown.port`
 (`transactions`, `faces-old`, and `security-old` also `-Dtck.harness.log.port`
 for their JavaTest listeners), so they can run next to another harness
-instance. The
+instance. The `mail` runner starts no TomEE; its embedded James takes
+`-Dtck.smtp.port`, `-Dtck.imap.port`, and `-Dtck.control.port` (defaults
+1025/1143/11300, selected free by the script like the others). The
 `validation`, `cdi`, and `cdi-ee` runners parameterize only the HTTP and
 shutdown ports (`-Dtomee.http.port`/`-Dtomee.shutdown.port`); their
 arquillian.xml pins no `httpsPort`. The source-reactor runners security,
@@ -49,7 +51,8 @@ pom's snapshot version applies.
 The default Maven build compiles these modules but runs nothing; execution
 requires `-Dtck.standalone=true` (the script passes it).
 
-The JavaTest-harness suites (`transactions`, `security-old`, `faces-old`)
+The JavaTest-harness suites (`transactions`, `security-old`, `faces-old`,
+`mail`)
 report through the JT Harness work/report directories instead of surefire.
 After each run (red or green) `run-standalone-suite.sh` converts the harness
 text report into JUnit XML under the module's `target/surefire-reports/` via
@@ -98,6 +101,7 @@ derived from; with the default exclusions applied these suites run green.
 | Expression Language 6.0 | EFTL zip (installed as `jakarta.tck:jakarta-expression-language-tck:6.0.1`, the jar's own embedded coordinates) | `el` | **Passes 361/361 (no exclusions)** (2026-07-18) against Tomcat's Jasper EL, the implementation every TomEE distribution bundles, in the local JVM: 360 functional tests plus the signature test. The runner supplies the vendor VariableMapper the TCK's `VarMapperELContext` instantiates through the `variable.mapper` porting property (`org.apache.el.lang.VariableMapperImpl`) in [el/pom.xml](el/pom.xml) |
 | Transactions 2.0 | EFTL zip 2.0.1 (JavaTest harness, prebuilt servlet/jsp vehicle WARs) | `transactions` (Maven module) | **Runs: 49 tests, 40 pass, 9 fail; all three signature-test vehicles pass** (2026-07-19). The runner provisions TomEE, predeploys the vehicle WARs (the TCK's `none` deployment handler), and drives JavaTest in the web vehicles; the no-container `standalone` vehicle (RI-local JTA stack) stays out except for the signature test. The 9 failures are cross-request `UserTransaction` state leakage: a transaction left non-clean by one request poisons the next request on the same pooled Tomcat exec thread (leaker/victim pairs — the same test passes in one vehicle and fails in the other). Excluding only the failing ids shifts the victims to other tests in the same areas, so [transactions.txt](exclusions/transactions.txt) excludes the three affected areas (`rollback`, `setrollbackonly`, `settransactiontimeout`) whole for an order-stable green default run. In isolation on a fresh server `rollback` passes 10/10 and `settransactiontimeout` 4/4 (its 30s-sleep-then-`commit()` test passes — there is no commit-after-timeout gap), `setrollbackonly` 7/8. Not a Web Profile certification input; the Platform catalog covers the wider jta tree |
 | Persistence 3.2 | EFTL zip 3.2.1 (installed as `jakarta.tck:persistence-tck-*`) | `persistence` | **Passes 2,135/2,135 (0 failures, 0 errors, 4 skipped, signature test included, no exclusions)** (2026-07-18) in the TCK's standalone (SE) vehicle against the EclipseLink build bundled in TomEE Plume (with `-Dtomee.classifier=webprofile`, `plus` or `microprofile` against the bundled OpenJPA, configured like OpenJPA's own TCK runner), on the harness Derby with the TCK schema and stored procedures (`-Dtck.derby.port` overridable). Not a Web Profile certification input; the Platform catalog covers the EE integration half |
+| Mail 2.1 (not a Web Profile requirement) | EFTL zip 2.1.1 (JavaTest harness) | `mail` (Maven module, JDK 21+) | **Passes 321/321 (0 failures, 0 errors, signature test included, no exclusions)** (Plus snapshot 11.0.0-20261130.132623-608, JDK 21, 2026-11-30). Tests the Apache Geronimo Mail jars every distribution bundles in `lib/` (`geronimo-mail_2.1_spec` as API, `geronimo-mail_2.1_provider` as implementation, `angus-activation` and the `jakarta.activation` API of `jakartaee-api-*.jar`), staged from the distribution zip so exactly the bundled bytes run; no TomEE starts. The setup is the one Apache Geronimo Mail certifies with (`geronimo-mail_2.1_tck`): an embedded in-memory Apache James 3.9.0 (SMTP + IMAP, user `user01@james.local`; `JamesTckServer` taken over unchanged), mailbox `test1` filled by the TCK's own `fpopulate` through the client under test, one test JVM at a time, timeout factor 0.1, and Geronimo's (empty) exclusion list. James 3.9 occasionally writes the fragments of a FETCH literal response out of order, failing one fetch test per run with `Unknown server response: )` (4 of 7 local full runs, a different test each time); like Geronimo's CI, which retries its run once, the runner reruns the failed tests alone on a fresh James and rewrites the report from the work directory, so a test passes only when its rerun passed (`-Dtck.retry=false` disables it; the first attempt stays in `target/mail-attempt1`). James 3.9 is built for Java 21, so the module joins the reactor on JDK 21+ only. Ports overridable via `tck.smtp.port`, `tck.imap.port`, `tck.control.port`. Single test dir: `-Dtck.test=javasoft/sqe/tests/jakarta/mail/...` |
 
 ## Layout conventions
 

@@ -1,0 +1,18 @@
+# Reviewed known-gap exclusions for the Jakarta Mail 2.1 TCK (2.1.1, JavaTest
+# API suite) run against the Apache Geronimo Mail jars TomEE bundles
+# (geronimo-mail_2.1_spec + geronimo-mail_2.1_provider). Lines use the JavaTest
+# jtx format (test/dir/testlist.html#testid) and are appended to the TCK's own
+# lib/ts.jtx by the runner-standalone-mail module, which already excludes the
+# seven tests the TCK itself ships as excluded.
+#
+# Taken over from Apache Geronimo Mail's own exclude list
+# (geronimo-mail_2.1_tck/src/tck/geronimo.jtx), which carries no entries: its
+# baseline (2026-07-18, TCK 2.1.1 / James 3.9.0) listed the MIME
+# encoding/decoding and unicode failures that have all been fixed since
+# (getFileName/setFileName disposition handling, RFC 2231 filename encoding,
+# ContentType.match(null), Content-Language splitting, MailDateFormat
+# millisecond leakage, MultipartDataSource content type, preamble line endings,
+# RFC 2047 lowercase encoding tokens, fold/unfold semantics, RFC 2231 strict
+# hex validation, toUnicodeString looping, UTF-8 address/header support).
+#
+# No exclusions: the full suite runs.

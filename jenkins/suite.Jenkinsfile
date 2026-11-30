@@ -64,13 +64,15 @@ def facesImage =
 // Selenium/Arquillian/sigtest tests); a cold CI node also pulls the browser
 // image and repopulates the Maven repository from scratch. security-old
 // shares the plain default: even with the one-off old-tck source build it
-// runs only ~83 JavaTest tests.
+// runs only ~83 JavaTest tests. mail runs 321 JavaTest tests against an
+// embedded James in ~2-3 min warm; 60 min leaves room for a cold node.
 def timeouts = [
   smoke: 30,
   platform: 360,
   standalone: 240,
   'standalone/faces-old': 420,
   'standalone/faces': 300,
+  'standalone/mail': 60,
 ]
 
 def standaloneReports = 'runner-standalone/*/target/surefire-reports/TEST-*.xml,runner-standalone/*/target/failsafe-reports/TEST-*.xml,runner-standalone/*/target/**/tck/**/surefire-reports/TEST-*.xml,runner-standalone/*/target/**/tck/**/failsafe-reports/TEST-*.xml'
@@ -86,10 +88,12 @@ def reports = [
   // The source-reactor runners (security, authentication, faces) drive the
   // downloaded TCK reactors through the Maven invoker; their surefire/failsafe
   // reports live inside the extracted TCK module targets, which the recursive
-  // tck/** globs ingest. The JavaTest runners (faces-old, security-old) land
-  // their report in target/*report.
+  // tck/** globs ingest. The JavaTest runners (faces-old, security-old,
+  // transactions, mail) land their report in target/*report; the mail runner
+  // keeps the first attempt of a run whose failed tests it reran in
+  // target/mail-attempt1, archived as evidence but kept out of junit.
   standalone: [
-    archive: 'runner-standalone/*/target/surefire-reports/**/*,runner-standalone/*/target/failsafe-reports/**/*,runner-standalone/*/target/**/tck/**/surefire-reports/**/*,runner-standalone/*/target/**/tck/**/failsafe-reports/**/*,runner-standalone/*/target/**/logs/**/*,runner-standalone/*/target/*report/**/*',
+    archive: 'runner-standalone/*/target/surefire-reports/**/*,runner-standalone/*/target/failsafe-reports/**/*,runner-standalone/*/target/**/tck/**/surefire-reports/**/*,runner-standalone/*/target/**/tck/**/failsafe-reports/**/*,runner-standalone/*/target/**/logs/**/*,runner-standalone/*/target/*report/**/*,runner-standalone/*/target/mail-attempt*/report/**/*',
     junit: standaloneReports,
   ],
 ]

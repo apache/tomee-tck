@@ -11,7 +11,8 @@
 #   runner-standalone/javatest-report-to-junit.sh <module-dir>
 #
 # Statuses come from the harness text report (target/*report/<suite>/text/
-# summary.txt, one "<file>#<testid>  <Status>." line per test). For failed
+# summary.txt, one "<file>#<testid>  <Status>." line per test, or
+# "<file>  <Status>." for a file that is a single test). For failed
 # and errored tests the matching .jtr file in the work directory
 # (target/*work/<suite>/) text-format sibling of the report - contributes
 # the harness log from its testresult section as the failure body, so the
@@ -68,14 +69,21 @@ for summary in "$TARGET"/*report/*/text/summary.txt; do
       if (match($0, /  +/) == 0) next
       ref = substr($0, 1, RSTART - 1)
       status = substr($0, RSTART + RLENGTH)
-      h = index(ref, "#"); if (h == 0) next
-      path = substr(ref, 1, h - 1)
-      id = substr(ref, h + 1)
+      # A test is <file>#<id> (Java-source or HTML testlist suites) or a
+      # whole file that is a single test (e.g. the mail TCK SignatureTest.html).
+      h = index(ref, "#")
+      path = (h == 0) ? ref : substr(ref, 1, h - 1)
 
-      classname = path; sub(/\.java$/, "", classname); gsub(/\//, ".", classname)
-      dir = path; sub(/\/[^\/]*$/, "", dir)
-      base = path; sub(/^.*\//, "", base); sub(/\.java$/, "", base)
-      jtr = WORK "/" dir "/" base "_" id ".jtr"
+      classname = path; sub(/\.(java|html)$/, "", classname); gsub(/\//, ".", classname)
+      dir = ""; if (index(path, "/")) { dir = path; sub(/\/[^\/]*$/, "", dir); dir = dir "/" }
+      base = path; sub(/^.*\//, "", base); sub(/\.(java|html)$/, "", base)
+      if (h == 0) {
+        id = base
+        jtr = WORK "/" dir base ".jtr"
+      } else {
+        id = substr(ref, h + 1)
+        jtr = WORK "/" dir base "_" id ".jtr"
+      }
 
       tests++
       open = "  <testcase classname=\"" xesc(classname) "\" name=\"" xesc(id) "\""

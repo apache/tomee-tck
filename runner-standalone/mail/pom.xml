@@ -1,0 +1,518 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Licensed to the Apache Software Foundation (ASF) under one or more
+    contributor license agreements. See the NOTICE file distributed with
+    this work for additional information regarding copyright ownership.
+    The ASF licenses this file to You under the Apache License, Version 2.0.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>org.apache.tomee.cts</groupId>
+    <artifactId>runner-standalone</artifactId>
+    <version>11.0.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>runner-standalone-mail</artifactId>
+  <name>Jakarta Mail 2.1 TCK runner</name>
+  <description>
+    Runs the standalone Jakarta Mail 2.1 TCK (JavaTest harness, API suite
+    including the signature test) against the Apache Geronimo Mail jars the
+    TomEE distribution bundles in lib/. The spec, provider and activation
+    jars are staged from the distribution zip, so exactly the bundled bytes
+    are under test; no TomEE starts. The mail server is the embedded Apache
+    James (SMTP + IMAP, in-memory) that Apache Geronimo Mail certifies with
+    (geronimo-mail_2.1_tck): JamesTckServer is taken over from that setup,
+    the test1 mailbox is populated with the TCK's own fpopulate through the
+    bundled client, and the JavaTest run is configured the same way.
+    Not a Web Profile certification input (Jakarta Mail is Platform-only),
+    but TomEE ships the implementation in every distribution.
+    Run with: run-standalone-suite.sh mail
+    Single test directory: -Dtck.test=javasoft/sqe/tests/jakarta/mail/Folder
+  </description>
+
+  <properties>
+    <!-- No TomEE and no Derby: the TCK runs in plain JVMs against the staged
+         jars, and the only server is the embedded James this module starts. -->
+    <tck.standalone.container.skip>true</tck.standalone.container.skip>
+    <tck.tomee.ports.guard.skip>true</tck.tomee.ports.guard.skip>
+
+    <mail.tck.version>2.1.1</mail.tck.version>
+    <mail.tck.url>https://download.eclipse.org/jakartaee/mail/2.1/jakarta-mail-tck-${mail.tck.version}.zip</mail.tck.url>
+    <mail.tck.sha256>c749d4245acc51a53c8c3058782f3da6dfd87384a4485ce3fee3c8d36bd0df1b</mail.tck.sha256>
+    <tck.home>${project.build.directory}/mail-tck</tck.home>
+
+    <!-- The James line geronimo-mail_2.1_tck runs its TCK against. Its jars
+         are Java 21 class files, hence the release (and the JDK 21 profile
+         that adds this module to the reactor). -->
+    <james.version>3.9.0</james.version>
+    <maven.compiler.release>21</maven.compiler.release>
+
+    <!-- tck.ant.* is inherited from the parent pom. -->
+
+    <!-- Embedded James; run-standalone-suite.sh selects free values when the
+         defaults are busy. -->
+    <tck.smtp.port>1025</tck.smtp.port>
+    <tck.imap.port>1143</tck.imap.port>
+    <tck.control.port>11300</tck.control.port>
+    <tck.mail.user>user01@james.local</tck.mail.user>
+    <tck.mail.password>1234</tck.mail.password>
+
+    <!-- JavaTest per-test timeout multiplier (base 10 minutes), as in
+         geronimo-mail_2.1_tck: a test hitting a client-side hang fails after
+         a minute instead of stalling the run. -->
+    <tck.timeout.factor>0.1</tck.timeout.factor>
+    <!-- Rerun failed tests once on a fresh James (see run-tck). -->
+    <tck.retry>true</tck.retry>
+
+    <tomee.staging>${project.build.directory}/tomee</tomee.staging>
+
+    <!-- Reviewed known-gap exclusions in JavaTest jtx line format
+         (test/path/testlist.html#testid); appended to the TCK's ts.jtx. Point
+         at exclusions/none.txt for a full baseline run. -->
+    <tck.exclusions.file>${project.basedir}/../exclusions/mail.txt</tck.exclusions.file>
+  </properties>
+
+  <!-- The embedded James server (JamesTckServer). These jars live only in
+       the James JVM; the TCK JVMs see nothing but the staged TomEE jars. -->
+  <dependencies>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>james-server-protocols-smtp</artifactId>
+      <version>${james.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>james-server-protocols-imap4</artifactId>
+      <version>${james.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>james-server-protocols-library</artifactId>
+      <version>${james.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>james-server-protocols-library</artifactId>
+      <version>${james.version}</version>
+      <type>test-jar</type>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>apache-james-mailbox-memory</artifactId>
+      <version>${james.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>apache-james-mailbox-memory</artifactId>
+      <version>${james.version}</version>
+      <type>test-jar</type>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>apache-james-mailbox-api</artifactId>
+      <version>${james.version}</version>
+      <type>test-jar</type>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>apache-james-mailbox-store</artifactId>
+      <version>${james.version}</version>
+      <type>test-jar</type>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>james-server-data-memory</artifactId>
+      <version>${james.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>james-server-mailrepository-memory</artifactId>
+      <version>${james.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>james-server-queue-memory</artifactId>
+      <version>${james.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>james-server-core</artifactId>
+      <version>${james.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>james-server-testing</artifactId>
+      <version>${james.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>event-bus-api</artifactId>
+      <version>${james.version}</version>
+      <type>test-jar</type>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.james</groupId>
+      <artifactId>metrics-tests</artifactId>
+      <version>${james.version}</version>
+    </dependency>
+    <!-- MockProtocolHandlerLoader (protocols-library test-jar) wires the SMTP
+         handler chain through Guice; test-jars bring no transitive
+         dependencies, so it is declared explicitly. -->
+    <dependency>
+      <groupId>com.google.inject</groupId>
+      <artifactId>guice</artifactId>
+      <version>6.0.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-simple</artifactId>
+      <version>2.0.17</version>
+    </dependency>
+    <!-- The harness BOMs manage Guava without its failureaccess dependency
+         and pin slf4j-api to 1.7; James needs both restored. -->
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>failureaccess</artifactId>
+      <version>1.0.2</version>
+    </dependency>
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>2.0.17</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Stage the mail and activation jars of the distribution under
+           test; nothing else of it is needed. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>stage-tomee-mail-jars</id>
+            <phase>generate-test-resources</phase>
+            <goals><goal>unpack</goal></goals>
+            <configuration>
+              <skip>${tck.standalone.skip}</skip>
+              <overWriteReleases>true</overWriteReleases>
+              <overWriteSnapshots>true</overWriteSnapshots>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>org.apache.tomee</groupId>
+                  <artifactId>apache-tomee</artifactId>
+                  <version>${tomee.version}</version>
+                  <classifier>${tomee.classifier}</classifier>
+                  <type>zip</type>
+                  <outputDirectory>${tomee.staging}</outputDirectory>
+                  <includes>**/lib/geronimo-mail_2.1_spec-*.jar,**/lib/geronimo-mail_2.1_provider-*.jar,**/lib/angus-activation-*.jar,**/lib/jakartaee-api-*.jar</includes>
+                </artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Declared before antrun so the port guard runs before James starts. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <executions>
+          <!-- A foreign SMTP/IMAP server on the ports would answer the
+               waitfor below and the TCK would test against it. -->
+          <execution>
+            <id>require-free-mail-ports</id>
+            <phase>pre-integration-test</phase>
+            <goals><goal>exec</goal></goals>
+            <configuration>
+              <skip>${tck.standalone.skip}</skip>
+              <executable>sh</executable>
+              <arguments>
+                <argument>${maven.multiModuleProjectDirectory}/environment/tomee/require-tomee-ports-free.sh</argument>
+                <argument>${tck.smtp.port}</argument>
+                <argument>${tck.imap.port}</argument>
+                <argument>${tck.control.port}</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <!-- A distribution staged for another classifier or version must
+               not linger next to the one under test. -->
+          <execution>
+            <id>clean-tomee-staging</id>
+            <phase>initialize</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <skip>${tck.standalone.skip}</skip>
+              <target>
+                <delete dir="${tomee.staging}" quiet="true"/>
+              </target>
+            </configuration>
+          </execution>
+
+          <!-- Step 1: download and verify the TCK and the Ant version the
+               JavaTest harness is driven with; unpack a pristine TCK tree
+               and point it at the staged TomEE jars and the embedded James. -->
+          <execution>
+            <id>prepare-tck</id>
+            <phase>process-test-resources</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <skip>${tck.standalone.skip}</skip>
+              <exportAntProperties>true</exportAntProperties>
+              <target>
+                <get skipexisting="true" src="${mail.tck.url}" dest="${project.build.directory}/jakarta-mail-tck-${mail.tck.version}.zip"/>
+                <checksum file="${project.build.directory}/jakarta-mail-tck-${mail.tck.version}.zip" algorithm="SHA-256" property="${mail.tck.sha256}" verifyProperty="mail.tck.checksum.matches"/>
+                <fail message="Checksum mismatch for the Jakarta Mail TCK distribution">
+                  <condition><isfalse value="${mail.tck.checksum.matches}"/></condition>
+                </fail>
+
+                <get skipexisting="true" src="${tck.ant.url}" dest="${project.build.directory}/apache-ant-${tck.ant.version}-bin.zip"/>
+                <checksum file="${project.build.directory}/apache-ant-${tck.ant.version}-bin.zip" algorithm="SHA-512" property="${tck.ant.sha512}" verifyProperty="tck.ant.checksum.matches"/>
+                <fail message="Checksum mismatch for the Apache Ant distribution">
+                  <condition><isfalse value="${tck.ant.checksum.matches}"/></condition>
+                </fail>
+                <unzip src="${project.build.directory}/apache-ant-${tck.ant.version}-bin.zip" dest="${project.build.directory}" overwrite="false"/>
+                <chmod perm="ugo+x">
+                  <fileset dir="${tck.ant.home}/bin" includes="ant,antRun"/>
+                </chmod>
+
+                <!-- A fresh tree every run: ts.jte, ts.jtx and build.xml are
+                     patched in place below, and patching an already patched
+                     copy would stack the edits (and a 'none' baseline run
+                     would silently keep earlier exclusions). -->
+                <delete dir="${project.build.directory}/logs" quiet="true"/>
+                <mkdir dir="${project.build.directory}/logs"/>
+                <delete dir="${tck.home}" quiet="true"/>
+                <delete dir="${project.build.directory}/mailwork" quiet="true"/>
+                <delete dir="${project.build.directory}/mailreport" quiet="true"/>
+                <delete dir="${project.build.directory}/mail-attempt1" quiet="true"/>
+                <delete dir="${project.build.directory}/mail-attempt2" quiet="true"/>
+                <unzip src="${project.build.directory}/jakarta-mail-tck-${mail.tck.version}.zip" dest="${project.build.directory}"/>
+
+                <!-- Exactly one of each jar: a distribution carrying two
+                     versions side by side would make the classpath order
+                     decide which bytes are tested. -->
+                <macrodef name="locate-jar">
+                  <attribute name="property"/><attribute name="pattern"/>
+                  <sequential>
+                    <resourcecount property="@{property}.count">
+                      <fileset dir="${tomee.staging}" includes="**/lib/@{pattern}"/>
+                    </resourcecount>
+                    <fail message="Expected exactly one lib/@{pattern} in the TomEE ${tomee.classifier} distribution, found ${@{property}.count}">
+                      <condition><not><equals arg1="${@{property}.count}" arg2="1"/></not></condition>
+                    </fail>
+                    <pathconvert property="@{property}">
+                      <fileset dir="${tomee.staging}" includes="**/lib/@{pattern}"/>
+                    </pathconvert>
+                  </sequential>
+                </macrodef>
+                <locate-jar property="tomee.mail.spec.jar" pattern="geronimo-mail_2.1_spec-*.jar"/>
+                <locate-jar property="tomee.mail.provider.jar" pattern="geronimo-mail_2.1_provider-*.jar"/>
+                <locate-jar property="tomee.activation.impl.jar" pattern="angus-activation-*.jar"/>
+                <!-- jakarta.activation API: the distribution's combined API jar. -->
+                <locate-jar property="tomee.api.jar" pattern="jakartaee-api-*.jar"/>
+                <echo message="Mail API under test:      ${tomee.mail.spec.jar}"/>
+                <echo message="Mail provider under test: ${tomee.mail.provider.jar}"/>
+                <property name="tck.api.jar" value="${tomee.mail.spec.jar}${path.separator}${tomee.api.jar}"/>
+                <property name="tck.ci.jar" value="${tomee.mail.provider.jar}${path.separator}${tomee.activation.impl.jar}"/>
+
+                <!-- The API_JAR/CI_JAR split of the TCK's own ts.jte: the
+                     signature test checks the API jars only, and every test
+                     JVM gets both. -->
+                <macrodef name="tck-setting">
+                  <attribute name="key"/><attribute name="match" default=".*"/><attribute name="value"/>
+                  <sequential>
+                    <replaceregexp file="${tck.home}/lib/ts.jte" byline="true"
+                                   match="^@{key}=@{match}$" replace="@{key}=@{value}"/>
+                  </sequential>
+                </macrodef>
+                <tck-setting key="TS_HOME" value="${tck.home}"/>
+                <tck-setting key="JAVA_HOME" value="${java.home}"/>
+                <tck-setting key="JARPATH" value="${tomee.staging}"/>
+                <tck-setting key="API_JAR" value="${tck.api.jar}"/>
+                <tck-setting key="CI_JAR" value="${tck.ci.jar}"/>
+                <tck-setting key="JAVAMAIL_SERVER" value="localhost -pn ${tck.imap.port}"/>
+                <tck-setting key="JAVAMAIL_USERNAME" value="${tck.mail.user}"/>
+                <tck-setting key="JAVAMAIL_PASSWORD" value="${tck.mail.password}"/>
+                <tck-setting key="JAVAMAIL_TRANSPORT_SERVER" value="localhost -tpn ${tck.smtp.port}"/>
+                <tck-setting key="SMTP_USERNAME" value="user01"/>
+                <tck-setting key="SMTP_DOMAIN" value="james.local"/>
+
+                <!-- Reviewed TomEE known-gap exclusions on top of the TCK's
+                     own exclude list. -->
+                <concat destfile="${tck.home}/lib/ts.jtx" append="true" fixlastline="true">
+                  <file file="${tck.exclusions.file}"/>
+                </concat>
+
+                <!-- JavaTest installs its own SecurityManager; JDK 17+ only
+                     allows that with the explicit allow switch in the forked
+                     harness JVM (JDK 24+ not at all). -->
+                <replace file="${tck.home}/build.xml"
+                         token="&lt;sysproperty key=&quot;testDebug&quot;"
+                         value="&lt;jvmarg value=&quot;-Djava.security.manager=allow&quot;/&gt;&lt;sysproperty key=&quot;testDebug&quot;"/>
+                <replace file="${tck.home}/build.xml" token=" -timeoutFactor 1" value=" -timeoutFactor ${tck.timeout.factor}"/>
+              </target>
+            </configuration>
+          </execution>
+
+          <!-- Step 2: start James and fill mailbox test1, as
+               geronimo-mail_2.1_tck does. -->
+          <execution>
+            <id>start-james</id>
+            <phase>pre-integration-test</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <skip>${tck.standalone.skip}</skip>
+              <target>
+                <typedef file="${project.basedir}/src/ant/mail-tck.xml" format="xml"/>
+                <start-james log="james.log"/>
+              </target>
+            </configuration>
+          </execution>
+
+          <!-- Step 3: run JavaTest. The exit code is checked after James has
+               been stopped (verify phase) so a red run still shuts it down;
+               the report is in target/mailreport/mail.
+               Tests that fail are rerun once, alone and on a fresh James,
+               the way geronimo-mail_2.1_tck's CI retries its run: Apache
+               James 3.9 occasionally writes the fragments of a FETCH literal
+               response out of order, which fails one fetch test per run with
+               "Unknown server response: )" (a server-side race, the client is
+               blameless on the wire; a different test each time). The rerun
+               updates the shared work directory and the final report is
+               rewritten from it, so a test counts as passed only when its
+               rerun passed. The first attempt is kept in target/mail-attempt1
+               (outside the report globs). -Dtck.retry=false disables the
+               rerun. -->
+          <execution>
+            <id>run-tck</id>
+            <phase>integration-test</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <skip>${tck.standalone.skip}</skip>
+              <exportAntProperties>true</exportAntProperties>
+              <target xmlns:if="ant:if" xmlns:unless="ant:unless">
+                <typedef file="${project.basedir}/src/ant/mail-tck.xml" format="xml"/>
+                <condition property="tck.tests" value="${tck.test}" else="">
+                  <isset property="tck.test"/>
+                </condition>
+                <run-javatest resultproperty="tck.run.result.1" tests="${tck.tests}"/>
+                <!-- Only test failures (1) and errors (2) are rerun; a
+                     harness or setup problem (3) would just repeat. -->
+                <condition property="tck.run.retry">
+                  <and>
+                    <or>
+                      <equals arg1="${tck.run.result.1}" arg2="1"/>
+                      <equals arg1="${tck.run.result.1}" arg2="2"/>
+                    </or>
+                    <istrue value="${tck.retry}"/>
+                    <available file="${project.build.directory}/mailreport/mail/text/summary.txt"/>
+                  </and>
+                </condition>
+                <sequential if:set="tck.run.retry">
+                  <delete dir="${project.build.directory}/mail-attempt1" quiet="true"/>
+                  <copy todir="${project.build.directory}/mail-attempt1/report">
+                    <fileset dir="${project.build.directory}/mailreport/mail"/>
+                  </copy>
+                  <copy todir="${project.build.directory}/mail-attempt1/work">
+                    <fileset dir="${project.build.directory}/mailwork/mail"/>
+                  </copy>
+                  <!-- The test references of every non-passed line. -->
+                  <loadfile property="tck.failed.tests" srcFile="${project.build.directory}/mailreport/mail/text/summary.txt">
+                    <filterchain>
+                      <linecontainsregexp negate="true"><regexp pattern="\sPassed\."/></linecontainsregexp>
+                      <tokenfilter><replaceregex pattern="^(\S+)\s.*$" replace="\1 "/></tokenfilter>
+                      <striplinebreaks/>
+                    </filterchain>
+                  </loadfile>
+                  <echo level="warning" message="JavaTest finished with exit code ${tck.run.result.1}; rerunning the failed tests once on a fresh James (known Apache James 3.9 FETCH response write race): ${tck.failed.tests}"/>
+                  <stop-james/>
+                  <start-james log="james-retry.log"/>
+                  <run-javatest resultproperty="tck.run.result.2" tests="${tck.failed.tests}" report="${project.build.directory}/mail-attempt2/report"/>
+                  <write-javatest-report report="${project.build.directory}/mailreport/mail"/>
+                </sequential>
+                <condition property="tck.run.result" value="${tck.run.result.2}" else="${tck.run.result.1}">
+                  <isset property="tck.run.retry"/>
+                </condition>
+                <echo message="JavaTest finished with exit code ${tck.run.result}"/>
+                <echo message="Report: ${project.build.directory}/mailreport/mail"/>
+              </target>
+            </configuration>
+          </execution>
+
+          <!-- Step 4: always stop James. -->
+          <execution>
+            <id>stop-james</id>
+            <phase>post-integration-test</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <skip>${tck.standalone.skip}</skip>
+              <target>
+                <typedef file="${project.basedir}/src/ant/mail-tck.xml" format="xml"/>
+                <stop-james/>
+              </target>
+            </configuration>
+          </execution>
+
+          <!-- Step 5: with the reviewed exclusions applied a default run is
+               expected green; a JavaTest failure fails the build, and so
+               does a run that passed nothing (a broken setup). -->
+          <execution>
+            <id>verify-tck-result</id>
+            <phase>verify</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <skip>${tck.standalone.skip}</skip>
+              <target>
+                <property name="tck.summary" value="${project.build.directory}/mailreport/mail/text/summary.txt"/>
+                <fail message="JavaTest wrote no report at ${tck.summary}">
+                  <condition><not><available file="${tck.summary}"/></not></condition>
+                </fail>
+                <resourcecount property="tck.passed.count">
+                  <tokens>
+                    <concat>
+                      <filterchain>
+                        <linecontainsregexp><regexp pattern="  Passed\."/></linecontainsregexp>
+                      </filterchain>
+                      <file file="${tck.summary}"/>
+                    </concat>
+                  </tokens>
+                </resourcecount>
+                <echo message="Jakarta Mail TCK: ${tck.passed.count} tests passed; report: ${project.build.directory}/mailreport/mail"/>
+                <fail message="Jakarta Mail TCK passed zero tests - the setup is broken">
+                  <condition><equals arg1="${tck.passed.count}" arg2="0"/></condition>
+                </fail>
+                <loadfile property="tck.summary.text" srcFile="${tck.summary}"/>
+                <fail message="The Jakarta Mail TCK report lists failed or errored tests; see ${project.build.directory}/mailreport/mail">
+                  <condition>
+                    <or>
+                      <contains string="${tck.summary.text}" substring=" Failed."/>
+                      <contains string="${tck.summary.text}" substring=" Error."/>
+                    </or>
+                  </condition>
+                </fail>
+                <fail message="JavaTest finished with exit code ${tck.run.result}; see ${project.build.directory}/mailreport/mail">
+                  <condition>
+                    <not><equals arg1="${tck.run.result}" arg2="0"/></not>
+                  </condition>
+                </fail>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

@@ -43,6 +43,7 @@ Detail lives next to each runner:
 | faces (modern modules + old-tck-selenium) | 298 tests, 0 F + 0 E, 17 skipped (with exclusions applied) | 10 classes | 1 TomEE faces-config gap + Mojarra/TomEE CDI-injection, whole-bean/method validation, and one Chrome ajax quirk |
 | faces-old (JavaTest) | 5,391 tests, all pass (recorded run: 5 F from a foreign server answering :8080 mid-run; pass on re-run) | — | — (standalone mode, no exclusions) |
 | faces-signaturetest | passes against Plume's Mojarra (org.glassfish:jakarta.faces 4.1.9) | — | — |
+| mail (JavaTest) | 321/321 pass incl. signature test (Plus, JDK 21, 2026-11-30; bundled Geronimo Mail 1.1.1) | — | — (no exclusions; failed tests are rerun once for the Apache James 3.9 FETCH write race, see the runner row in runner-standalone/README.md) |
 
 ## TomEE product gaps
 
@@ -247,18 +248,18 @@ Platform catalog on Plume plus `persistence-javatest` on the webprofile ZIP,
 and the standalone suites `annotations`, `di`, `el`, `concurrency`, `data`,
 `servlet`, `pages`, `rest`, `validation`, `websocket`, `jsonp`, `jsonb`,
 `debugging`, `persistence`, `transactions`, `cdi`, `cdi-ee`, `security`,
-`security-old`, `authentication`, `faces`, `faces-old` — all with default
-exclusions, all expected green. Each runner fails its own build on a red result
-through a `verify-tck-result` step: the JavaTest runners (`faces-old`,
-`security-old`, `transactions`) check the harness exit code, and the
+`security-old`, `authentication`, `faces`, `faces-old`, `mail` — all with
+default exclusions, all expected green. Each runner fails its own build on a red
+result through a `verify-tck-result` step: the JavaTest runners (`faces-old`,
+`security-old`, `transactions`, `mail`) check the harness exit code, and the
 invoker-driven source reactors (`security`, `authentication`, `faces`) aggregate
 the inner surefire/failsafe reports and fail on any failure, error, or module
 that built but never ran its tests. The `junit`/archive globs also
 ingest the surefire/failsafe reports inside the extracted TCK reactors that
 the source-reactor runners drive through the Maven invoker, plus the
-JavaTest report directories (`security-old` and `faces-old` write theirs to
-`target/securityreport/**` and `target/facesreport/**`, matched by the
-`target/*report/**` archive glob).
+JavaTest report directories (`security-old`, `faces-old` and `mail` write
+theirs to `target/securityreport/**`, `target/facesreport/**` and
+`target/mailreport/**`, matched by the `target/*report/**` archive glob).
 
 Every test branch runs its suite inside a container pinned by digest in the
 `Jenkinsfile`, so each TomEE/Derby/LDAP/JavaTest port binds a

@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Licensed to the Apache Software Foundation (ASF) under one or more
+    contributor license agreements. See the NOTICE file distributed with
+    this work for additional information regarding copyright ownership.
+    The ASF licenses this file to You under the Apache License, Version 2.0.
+-->
+<!-- Steps of the mail runner that more than one antrun execution needs (the
+     retry restarts James and reruns JavaTest). Loaded by each execution with
+     <typedef file="..." format="xml"/>; the macros read the Maven properties
+     antrun hands to Ant and the maven.compile.classpath reference. -->
+<antlib xmlns:if="ant:if" xmlns:unless="ant:unless">
+
+  <!-- Stops James through its control port and waits until IMAP is gone. -->
+  <macrodef name="stop-james">
+    <sequential>
+      <local name="james.still.up"/>
+      <java classname="org.apache.tomee.cts.mail.JamesTckServer" fork="true" failonerror="false">
+        <classpath refid="maven.compile.classpath"/>
+        <sysproperty key="tck.control.port" value="${tck.control.port}"/>
+        <arg value="--stop"/>
+      </java>
+      <waitfor maxwait="60" maxwaitunit="second" checkevery="500" timeoutproperty="james.still.up">
+        <not><socket server="127.0.0.1" port="${tck.imap.port}"/></not>
+      </waitfor>
+      <echo level="warning" message="Embedded James still answers on ${tck.imap.port} 60s after the stop request" if:set="james.still.up"/>
+    </sequential>
+  </macrodef>
+
+  <!-- Starts the embedded James (SMTP + IMAP, in-memory) and fills mailbox
+       test1 with the TCK's own data through the client under test, as
+       geronimo-mail_2.1_tck does. James is stopped again when either step
+       fails. Its log goes to target/logs/@{log}. -->
+  <macrodef name="start-james">
+    <attribute name="log"/>
+    <sequential>
+      <local name="james.timeout"/>
+      <local name="populate.result"/>
+      <local name="populate.failed"/>
+      <mkdir dir="${project.build.directory}/logs"/>
+      <java classname="org.apache.tomee.cts.mail.JamesTckServer" fork="true" spawn="true">
+        <classpath refid="maven.compile.classpath"/>
+        <sysproperty key="tck.smtp.port" value="${tck.smtp.port}"/>
+        <sysproperty key="tck.imap.port" value="${tck.imap.port}"/>
+        <sysproperty key="tck.control.port" value="${tck.control.port}"/>
+        <sysproperty key="org.slf4j.simpleLogger.logFile" value="${project.build.directory}/logs/@{log}"/>
+      </java>
+      <!-- Not the control port: any connection to it stops James. -->
+      <waitfor maxwait="120" maxwaitunit="second" checkevery="500" timeoutproperty="james.timeout">
+        <and>
+          <socket server="127.0.0.1" port="${tck.imap.port}"/>
+          <socket server="127.0.0.1" port="${tck.smtp.port}"/>
+        </and>
+      </waitfor>
+      <stop-james if:set="james.timeout"/>
+      <fail message="Embedded James did not open ports ${tck.smtp.port}/${tck.imap.port} within 120s; see ${project.build.directory}/logs/@{log}" if="james.timeout"/>
+
+      <java classname="fpopulate" fork="true" dir="${tck.home}/tests/mailboxes" failonerror="false" resultproperty="populate.result" timeout="120000">
+        <classpath>
+          <pathelement location="${tck.home}/tests/mailboxes"/>
+          <pathelement path="${tck.api.jar}"/>
+          <pathelement path="${tck.ci.jar}"/>
+        </classpath>
+        <arg value="-s"/>
+        <arg value="test1"/>
+        <arg value="-d"/>
+        <arg value="imap://user01%40james.local:${tck.mail.password}@localhost:${tck.imap.port}/test1"/>
+      </java>
+      <condition property="populate.failed">
+        <not><equals arg1="${populate.result}" arg2="0"/></not>
+      </condition>
+      <stop-james if:set="populate.failed"/>
+      <fail message="Populating mailbox test1 failed (exit code ${populate.result})" if="populate.failed"/>
+    </sequential>
+  </macrodef>
+
+  <!-- Runs the TCK's own build.xml 'run' target (the API suite) in the
+       downloaded Ant, one forked test JVM at a time as
+       geronimo-mail_2.1_tck does: the tests share the one mailbox.
+       build.xml splices tests.arg right before -runtests. @{tests} narrows
+       the run to space-separated test paths or test references
+       (dir/testlist.html#id); results land in the shared work directory,
+       the report in @{report}. -->
+  <macrodef name="run-javatest">
+    <attribute name="resultproperty"/>
+    <attribute name="tests" default=""/>
+    <attribute name="report" default="${project.build.directory}/mailreport/mail"/>
+    <sequential>
+      <local name="tests.arg"/>
+      <condition property="tests.arg" value="-concurrency 1" else="-concurrency 1 -tests @{tests}">
+        <equals arg1="@{tests}" arg2=""/>
+      </condition>
+      <!-- JavaTest creates only the last level of its report dir. -->
+      <mkdir dir="@{report}"/>
+      <exec executable="${tck.ant.home}/bin/ant" dir="${tck.home}" resultproperty="@{resultproperty}">
+        <arg value="-f"/>
+        <arg value="build.xml"/>
+        <arg value="-DfailOnError=true"/>
+        <arg value="-Dwork.dir=${project.build.directory}/mailwork/mail"/>
+        <arg value="-Dreport.api.dir=@{report}"/>
+        <arg value="-Dtests.arg=${tests.arg}"/>
+        <arg value="run"/>
+        <env key="ANT_HOME" value="${tck.ant.home}"/>
+        <env key="JAVA_HOME" value="${java.home}"/>
+        <env key="LC_ALL" value="C"/>
+      </exec>
+    </sequential>
+  </macrodef>
+
+  <!-- Writes the report of everything in the work directory to @{report}
+       without running a test: after a partial rerun the work directory holds
+       the latest result of every test, while the rerun's own report covers
+       only the rerun tests. -->
+  <macrodef name="write-javatest-report">
+    <attribute name="report"/>
+    <sequential>
+      <delete dir="@{report}" quiet="true"/>
+      <mkdir dir="@{report}"/>
+      <java classname="com.sun.javatest.tool.Main" fork="true" dir="${tck.home}" failonerror="true">
+        <classpath>
+          <pathelement location="${tck.home}/classes"/>
+          <pathelement location="${tck.home}/sigtest.jar"/>
+          <pathelement location="${tck.home}/javatest.jar"/>
+        </classpath>
+        <jvmarg value="-Djava.security.manager=allow"/>
+        <arg value="-EsysProps"/>
+        <arg value="-batch"/>
+        <arg value="-ts"/><arg value="${tck.home}/tests/api/testsuite.html"/>
+        <arg value="-workdir"/><arg value="${project.build.directory}/mailwork/mail"/>
+        <arg value="-envFiles"/><arg value="${tck.home}/lib/ts.jte"/>
+        <arg value="-env"/><arg value="mailUnix"/>
+        <arg value="-excludeList"/><arg value="${tck.home}/lib/ts.jtx"/>
+        <arg value="-writereport"/><arg value="@{report}"/>
+      </java>
+    </sequential>
+  </macrodef>
+</antlib>
