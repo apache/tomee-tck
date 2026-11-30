@@ -27,7 +27,7 @@
   </description>
 
   <properties>
-    <servlet.tck.version>6.1.0</servlet.tck.version>
+    <servlet.tck.version>6.1.1</servlet.tck.version>
     <!-- Reviewed known-gap exclusions; point at exclusions/none.txt for a
          full baseline run. -->
     <tck.exclusions.file>${project.basedir}/../exclusions/servlet.txt</tck.exclusions.file>

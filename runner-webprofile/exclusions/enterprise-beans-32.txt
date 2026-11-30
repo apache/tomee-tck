@@ -1,9 +1,6 @@
-# Java 21, 2026-07-14: every EJB Lite JSP vehicle uses the shared JSP harness,
-# which imports the unregistered jakarta.tags.core URI. Equivalent servlet,
-# filtered-servlet, and Faces vehicles retain the EJB coverage.
-**/ClientEjblitejspTest.java
-
-# All schedule/transaction vehicles reproduce the transaction-manager fault
-# already seen in the EJB 3.0 transaction tests: a timeout callback starts but
-# does not complete its transaction, and rollback state leaks between methods.
-**/timer/schedule/tx*/*Test.java
+# The EJB Lite JSP vehicle classes are re-enabled: they only failed because
+# the shared JSP harness imports jakarta.tags.core, which TOMEE-4651 registers.
+#
+# The timer/schedule/tx* classes are re-enabled as well: all six non-JSP
+# schedule-transaction vehicles pass on the current TomEE snapshot (timeout
+# callbacks complete their transaction and are retried as required).

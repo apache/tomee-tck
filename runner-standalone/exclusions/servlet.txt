@@ -1,22 +1,9 @@
-# Jakarta Servlet 6.1 TCK (jakarta.tck:servlet-tck-runtime:6.1.0) on the TomEE
-# Plume snapshot, Java 21, 2026-07-18: 1,706 tests, 12 errors, 7 skipped.
-# The harness is complete (https, client-cert, signature, cross-context
-# dispatch, spec-default encoding, request trailers, and the STRICT_SERVLET_
-# COMPLIANCE subset are all configured). The remaining errors are two
-# deployment behavioral differences: TomEE aborts context startup when a
-# programmatically or declaratively referenced servlet/filter class is not
-# packaged in the war, where the TCK expects the container to tolerate it.
+# Jakarta Servlet 6.1 TCK (jakarta.tck:servlet-tck-runtime:6.1.1) on the TomEE
+# Plume snapshot, Java 21. The 2026-07-18 baseline (6.1.0: 1,706 tests, 12
+# errors, 7 skipped) failed RegistrationTests and DefaultMappingTests because
+# TomEE aborted context startup when a referenced servlet/filter class was not
+# packaged in the war. TOMEE-4642 tolerates that, and the 6.1.1 service release
+# carries the matching TCK fix for RegistrationTests, so nothing is excluded.
 #
 # Format: maven-surefire excludesFile patterns, applied through
 # -Dtck.exclusions.file (see runner-standalone/README.md).
-
-# RegistrationTests (pluggability): the deployment declares filter
-# AddFilterString without bundling
-# servlet.tck.api.jakarta_servlet.servletcontext30.AddFilterString, so TomEE
-# fails the whole context startup and every method errors on the missing URL.
-**/servlet/tck/pluggability/api/jakarta_servlet/registration/RegistrationTests.java
-
-# DefaultMappingTests (spec): the deployment declares servlet
-# servlet.tck.spec.requestmap.TestServlet1 without bundling it, so TomEE
-# fails the whole context startup and both methods error on the missing URL.
-**/servlet/tck/spec/defaultmapping/DefaultMappingTests.java

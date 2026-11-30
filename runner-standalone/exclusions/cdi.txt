@@ -105,16 +105,6 @@ org.jboss.cdi.tck.tests.definition.bean.types.illegal.BeanTypesWithIllegalTypeTe
 org.jboss.cdi.tck.tests.definition.bean.types.illegal.BeanTypesWithIllegalTypeTest#producerFieldsetOfBeanTypesContainsOnlyLegalTypes
 org.jboss.cdi.tck.tests.definition.bean.types.illegal.BeanTypesWithIllegalTypeTest#producerMethodsetOfBeanTypesContainsOnlyLegalTypes
 
-# EmptyBeansXmlDiscoveryTest: 1 failing. The runner pins the CDI 4.0 spec
-# default (defaultBeanDiscoveryMode=ANNOTATED) in the OpenWebBeans overlay,
-# but TomEE's own webapp bean scanner still discovers the unannotated bean in
-# an empty-beans.xml archive, so the archive behaves as ALL. TomEE
-# bean-discovery gap.
-org.jboss.cdi.tck.tests.deployment.discovery.EmptyBeansXmlDiscoveryTest#testBeanArchiveWithEmptyBeansXml
-
-# StartupShutdownTest: 1 failing
-org.jboss.cdi.tck.tests.event.lifecycle.StartupShutdownTest#testEventsObserved
-
 # CustomBeanImplementationTest: 1 of 12 executed methods fail
 org.jboss.cdi.tck.tests.full.definition.bean.custom.CustomBeanImplementationTest#testInjectionPointGetMemberIsUsedToDetermineTheClassThatDeclaresAnInjectionPoint
 

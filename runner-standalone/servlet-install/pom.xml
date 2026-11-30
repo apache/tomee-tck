@@ -26,10 +26,10 @@
   </description>
 
   <properties>
-    <servlet.tck.version>6.1.0</servlet.tck.version>
+    <servlet.tck.version>6.1.1</servlet.tck.version>
     <servlet.tck.zip>jakarta-servlet-tck-${servlet.tck.version}.zip</servlet.tck.zip>
     <servlet.tck.url>https://download.eclipse.org/jakartaee/servlet/6.1/${servlet.tck.zip}</servlet.tck.url>
-    <servlet.tck.sha256>1170697a87622a920bd50f0a68ed594c6efc5e17dd370566312194c4e12bec29</servlet.tck.sha256>
+    <servlet.tck.sha256>ed876365cda298efa7f9005dff4e2e47a25db6db4734b17d74d404041a5da6da</servlet.tck.sha256>
   </properties>
 
   <!-- The download/install work only happens in TCK mode: install-file has

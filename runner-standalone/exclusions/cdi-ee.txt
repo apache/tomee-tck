@@ -114,16 +114,10 @@ org.jboss.cdi.tck.tests.definition.bean.types.illegal.BeanTypesWithIllegalTypeTe
 org.jboss.cdi.tck.tests.definition.bean.types.illegal.BeanTypesWithIllegalTypeTest#producerFieldsetOfBeanTypesContainsOnlyLegalTypes
 org.jboss.cdi.tck.tests.definition.bean.types.illegal.BeanTypesWithIllegalTypeTest#producerMethodsetOfBeanTypesContainsOnlyLegalTypes
 
-# EmptyBeansXmlDiscoveryTest: 1 failing
-org.jboss.cdi.tck.tests.deployment.discovery.EmptyBeansXmlDiscoveryTest#testBeanArchiveWithEmptyBeansXml
-
 # WebArchiveModulesTest: 3 of 5 executed methods fail
 org.jboss.cdi.tck.tests.deployment.packaging.war.modules.WebArchiveModulesTest#testAlternatives
 org.jboss.cdi.tck.tests.deployment.packaging.war.modules.WebArchiveModulesTest#testDecoratorAndCrossModuleEventObserver
 org.jboss.cdi.tck.tests.deployment.packaging.war.modules.WebArchiveModulesTest#testInjectionChainVisibilityAndInterceptorEnablement
-
-# StartupShutdownTest: 1 failing
-org.jboss.cdi.tck.tests.event.lifecycle.StartupShutdownTest#testEventsObserved
 
 # AlternativeMetadataTest: 1 failing
 org.jboss.cdi.tck.tests.extensions.alternative.metadata.ejb.AlternativeMetadataTest#testGetTypeClosureUsedToDetermineTypeOfSessionBean

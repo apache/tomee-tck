@@ -1,5 +1,4 @@
-# Java 21, 2026-07-14: all 50 Jakarta Tags 3 classes fail JSP
-# compilation because TomEE/Tomcat does not register the replacement
-# implementation's jakarta.tags.* TLD URIs. The compatibility class also uses
-# these current URIs; only one of its 38 methods avoids them.
-**/jstl/**/JSTLClientIT.java
+# All 50 Jakarta Tags 3 classes used to fail JSP compilation because
+# TomEE/Tomcat did not register the jakarta.tags.* TLD URIs. TOMEE-4651
+# (TomEETldScanner aliases jakarta.tags.core, fmt, functions, sql and xml)
+# fixed that, so nothing is excluded here.

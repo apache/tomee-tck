@@ -1,9 +1,5 @@
-# Java 21, 2026-07-14: all 73 EJB Lite JSP vehicle classes include the shared
-# Jakarta Tags core URI in ejblitejsp_vehicle.jsp. Jasper returns HTTP 500
-# before EJB assertions run because jakarta.tags.core is not registered. The
-# same EJB tests remain covered through servlet, filtered-servlet, and JSF
-# vehicles; the root Jakarta Tags gap is recorded in exclusions/tags.txt.
-**/ClientEjblitejspTest.java
+# The EJB Lite JSP vehicle classes are re-enabled: they only failed because
+# ejblitejsp_vehicle.jsp imports jakarta.tags.core, which TOMEE-4651 registers.
 
 # OpenWebBeans rejects the Faces/CDI variants because their interceptor
 # hierarchies contain final lifecycle or business-interceptor methods. The
@@ -14,16 +10,11 @@
 
 # The naming/context write tests are re-enabled: the run sets
 # openejb.forceReadOnlyAppNamingContext=true (TOMEE-4654), which makes java:comp
-# read-only as the EJB naming-context contract requires. The JSP vehicle stays
-# out through the Jakarta Tags rule above.
+# read-only as the EJB naming-context contract requires.
 
-# A failed CDI/EJB deployment leaves deployment IDs registered in TomEE. The
-# following related applications then fail with DuplicateDeploymentIdException
-# instead of reaching their lifecycle, managed-bean, or concurrency assertions.
-**/interceptor/singleton/lifecycle/descriptor/*Test.java
-**/packaging/war/mbean/interceptor/lifecycleejbcdi/*Test.java
-**/singleton/concurrency/container/annotated/*Test.java
-**/singleton/concurrency/container/inheritance/*Test.java
+# The lifecycle-descriptor, lifecycleejbcdi and container-concurrency classes
+# that failed with DuplicateDeploymentIdException after a failed deployment are
+# re-enabled: TOMEE-4655 destroys a failed application so its ids are released.
 
 # TomEE reports "The EJB started a transaction but did not complete it" while
 # these bean- and container-managed transaction tests exercise mandatory,

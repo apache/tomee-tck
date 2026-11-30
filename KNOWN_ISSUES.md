@@ -62,7 +62,9 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
    multi-column projections come back as `Object[]` (10); and update `@Query`
    methods run as selects (2). All entries, per group, in
    [data.txt](runner-standalone/exclusions/data.txt).
-2. **Servlet 6.1 deployment strictness** — TomEE aborts the whole context
+2. **Servlet 6.1 deployment strictness** — fixed by TOMEE-4642, with the
+   Servlet TCK moved to the 6.1.1 service release; both classes are
+   re-enabled, pending a re-run. Previously: TomEE aborted the whole context
    startup when a war references a servlet or filter class it does not
    package: the pluggability `RegistrationTests` deployment declares filter
    `AddFilterString` and the spec `DefaultMappingTests` deployment declares
@@ -127,9 +129,9 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
    (Undeploy calling `close()` on an already-closed `EntityManagerFactory`
    is fixed by TOMEE-4650; the `entityManagerFactoryCloseExceptions`
    vehicles are re-enabled, pending a re-run.)
-7. **Jakarta Tags TLD registration** — the `jakarta.tags.*` URIs of the
-   replacement Jakarta Tags 3.0 jar are not exposed to applications; all 50
-   Tags classes plus the EJB-Lite JSP vehicles fail as collateral.
+7. **Jakarta Tags TLD registration** — fixed by TOMEE-4651 (TomEE registers
+   the `jakarta.tags.*` URIs); the 50 Tags classes and the EJB Lite JSP
+   vehicles are re-enabled, pending a re-run.
 8. **Transactions — cross-request `UserTransaction` state leakage across
    pooled servlet requests.** Fixed by TOMEE-4652 (the leftover transaction
    is rolled back at the end of the request); the standalone exclusions and
@@ -153,9 +155,11 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
    [transactions.txt](runner-standalone/exclusions/transactions.txt). The
    Platform catalog additionally shows CDI `@Transactional` interceptors
    failing propagation, rollback-rule, and `TransactionScoped` assertions.
-9. **Enterprise Beans** — timer callbacks expose incomplete/not-retried
-   transactions, and failed CDI/EJB deployments leak deployment IDs
-   (`DuplicateDeploymentIdException` in later apps). (`java:comp` being
+9. **Enterprise Beans** — the bean/container-managed transaction classes
+   (`tx/**`) still report "The EJB started a transaction but did not complete
+   it". The timer-callback and leaked-deployment-id parts are fixed (timer
+   schedule/tx vehicles pass; TOMEE-4655 releases the ids of a failed
+   deployment) and re-enabled, pending a re-run. (`java:comp` being
    mutable is fixed by TOMEE-4654 behind `openejb.forceReadOnlyAppNamingContext`,
    which the Platform run now sets; the `naming/context` vehicles are
    re-enabled, pending a re-run.)
