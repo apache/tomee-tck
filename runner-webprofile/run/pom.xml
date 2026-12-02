@@ -651,6 +651,39 @@ CALL SYSCS_UTIL.SYSCS_SET_DATABASE_PROPERTY('derby.database.classpath', 'CTS1.Pe
       </build>
     </profile>
     <profile>
+      <!-- The Jakarta Tags SQL tests connect as cts1 through the jstl.db.*
+           properties and read jstl_tab1..3 in schema CTS1. The DDL and seed
+           rows are the Platform TCK's release/bin/sql/derby/derby.ddl.jstl.sql
+           (COMMON-11.0.3-RELEASE) without its DROP statements. -->
+      <id>tags-database</id>
+      <activation>
+        <property>
+          <name>tck.partition</name>
+          <value>tags</value>
+        </property>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>sql-maven-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>initialize-tags-tck-database</id>
+                <phase>pre-integration-test</phase>
+                <goals><goal>execute</goal></goals>
+                <configuration>
+                  <srcFiles>
+                    <srcFile>${project.basedir}/../../environment/database/jstl-derby.ddl.sql</srcFile>
+                  </srcFiles>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
       <id>javatest-protocol</id>
       <activation>
         <property>

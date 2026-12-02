@@ -33,12 +33,13 @@ The runner's preparation phase:
    version in `environment/versions.env` into the overlay `lib` directory (the
    configured `org.apache.derby.jdbc.ClientDriver` is in `derbytools`), while
    using `derbynet` only in the separate Derby process, and replace TomEE's
-   legacy JSTL jar with the Jakarta Tags 3.0.1 implementation (the Tags TCK
-   still records TomEE's missing short-URI registration as a product gap);
+   legacy JSTL jar with the Jakarta Tags 3.0.1 implementation;
 4. create the `CTS1` schema and shared Platform tables for every partition
    before TomEE starts. The JDBC and Persistence partitions additionally
-   create their technology-specific tables and stored procedures from the
-   Platform TCK Derby definitions. The checked-in scripts contain the
+   create their technology-specific tables and stored procedures, and the
+   Tags partition creates and seeds the `jstl_tab1`..`jstl_tab3` tables its
+   SQL tests read through the `jstl.db.*` connection (user `cts1`), all from
+   the Platform TCK Derby definitions. The checked-in scripts contain the
    authoritative `CREATE` statements but omit `DROP` statements because every
    invocation starts with a freshly deleted Derby home;
 5. use fixed localhost ports 8005, 8080, 8443, and 1527. The catalog is a
@@ -58,6 +59,11 @@ release tree and is passed as the adapter's additional-property statement file.
 `persistence-derby.ddl.sql` is derived from the Jakarta EE 11 Platform TCK
 `jakartaeetck-11.0.1` GlassFish runner, with only clean-database `DROP`
 statements and the runner-specific procedure-jar installation removed.
+`jstl-derby.ddl.sql` is the Platform TCK `release/bin/sql/derby/derby.ddl.jstl.sql`
+(tag `COMMON-11.0.3-RELEASE`, identical to the GlassFish Tags runner's copy)
+with only the clean-database `DROP` statements removed. The JSTL tests read
+their SQL statements from the `tssql.stmt` file packaged in each test archive,
+not from `derby.dml.sql`.
 
 ## Building the TomEE under test
 
