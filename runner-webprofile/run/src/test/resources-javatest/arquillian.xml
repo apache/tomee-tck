@@ -21,7 +21,7 @@
       <property name="cleanOnStartUp">true</property>
       <property name="removeUnusedWebapps">true</property>
       <property name="simpleLog">true</property>
-      <property name="catalina_opts">-Dorg.apache.catalina.STRICT_SERVLET_COMPLIANCE=true -Dopenejb.forceReadOnlyAppNamingContext=true --add-exports=java.base/jdk.internal.vm.annotation=ALL-UNNAMED</property>
+      <property name="catalina_opts">-Dorg.apache.catalina.STRICT_SERVLET_COMPLIANCE=true -Dopenejb.forceReadOnlyAppNamingContext=true --add-exports=java.base/jdk.internal.vm.annotation=ALL-UNNAMED ${tck.server.opts}</property>
     </configuration>
     <protocol type="javatest">
       <property name="trace">${tck.trace}</property>

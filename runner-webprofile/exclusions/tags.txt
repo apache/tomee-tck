@@ -3,10 +3,7 @@
 # (TomEETldScanner aliases jakarta.tags.core, fmt, functions, sql and xml)
 # fixed that.
 
-# Java 21, 2026-12-02 (main-tck-pipeline #17): x:parse and x:transform with a
-# systemId fail with SAXParseException "Failed to read external document
-# 'resolve.xml', because 'http' access is not allowed due to restriction set
-# by the accessExternalDTD property". Tracked in
-# https://issues.apache.org/jira/browse/TOMEE-4753
-**/jstl/spec/xml/xmlcore/parse/JSTLClientIT.java#positiveParseSystemIdTest
-**/jstl/spec/xml/xtransform/transform/JSTLClientIT.java#positiveTransformXsltSystemIdTest
+# The SQL tests need the JSTL tables (created for this partition from
+# environment/database/jstl-derby.ddl.sql) and the x:parse/x:transform systemId
+# tests need the JAXP access options the tags-partition profile in
+# runner-webprofile/run/pom.xml gives the server JVM. Nothing is excluded.

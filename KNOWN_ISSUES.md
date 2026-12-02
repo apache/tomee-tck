@@ -133,7 +133,9 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
    the `jakarta.tags.*` URIs); the 50 Tags classes and the EJB Lite JSP
    vehicles are re-enabled, pending a re-run. The 57 JSTL SQL tests that
    failed in #17 because the harness did not create the `jstl_tab*` tables
-   are re-enabled; the Tags partition now creates them.
+   are re-enabled; the Tags partition now creates them. The two XML systemId
+   tests (TOMEE-4753) only needed the JAXP access options the GlassFish tags
+   runner sets; the Tags partition now passes them to the server JVM.
 8. **Transactions — cross-request `UserTransaction` state leakage across
    pooled servlet requests.** Fixed by TOMEE-4652 (the leftover transaction
    is rolled back at the end of the request); the standalone exclusions and

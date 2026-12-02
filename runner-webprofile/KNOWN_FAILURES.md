@@ -38,13 +38,14 @@ TomEE 11.0.0-SNAPSHOT (`main`, Plume), Java 21, 2026-12-02, no exclusions:
 | `websocket-platform` | 12 / 12 | 5 / 5 |
 | `signature` | 0 / 2 | 0 / 2 |
 
-The 57 `tags` SQL failures of #17 (Derby "Table/View 'JSTL_TAB1' does not
-exist") were harness work: the Tags partition now creates the JSTL tables
-from `environment/database/jstl-derby.ddl.sql`. A local run of the `tags`
-partition without exclusions (TomEE 11.0.0-SNAPSHOT Plume, Java 21,
-2026-12-02) passed 539 of 541 tests and 48 of 50 classes: the six
-`jstl/spec/sql` classes (117 tests) and `jstl/compat/onedotzero` (38 tests)
-passed completely, and only the two TOMEE-4753 XML tests failed.
+All 59 `tags` failures of #17 were harness work. The 57 SQL tests (Derby
+"Table/View 'JSTL_TAB1' does not exist") need the JSTL tables, which the Tags
+partition now creates from `environment/database/jstl-derby.ddl.sql`. The two
+XML systemId tests need the JAXP options `javax.xml.accessExternalStylesheet=all`,
+`accessExternalSchema=all` and `accessExternalDTD=file,http` on the server JVM,
+as the Platform TCK's GlassFish tags runner sets them. A local run of the `tags`
+partition without exclusions (TomEE 11.0.0-SNAPSHOT Plume, 2026-12-02) passed
+all 541 tests in 50 classes.
 
 ## Open gaps
 
@@ -57,7 +58,6 @@ passed completely, and only the two TOMEE-4753 XML tests failed.
 | `persistence-servlet` | `ServletEMLookupTest` | TomEE does not register the Jakarta Persistence 3.2 CDI beans for `persistence.xml` units; deployment fails with `UnsatisfiedResolutionException` for `@CtsEm2Qualifier`. | [TOMEE-4661](https://issues.apache.org/jira/browse/TOMEE-4661) |
 | `persistence-javatest` | `core/entityManager/Client1{Pm,Pu}servletTest#autoCloseableTest`, new since #16 | The `EntityManagerFactory` the test creates is an OpenJPA one on Plume and fails for want of `openjpa.ConnectionDriverName`. To triage. | [TOMEE-4752](https://issues.apache.org/jira/browse/TOMEE-4752) |
 | `rest` | 34 tests: `jaxrs21/platform/providers/jsonp` (2), `platform/beanvalidation/*` (24), `platform/environment/servlet#checkServletExtensionTest` (1), `platform/managedbean299` (7) | No CXF client writer for scalar JSON-P entities; no JAX-RS Bean Validation interceptors when CDI is active; `@Context ServletConfig` is `null` through `OpenEJBRestServlet`; the CDI-managed `Application` is handed to CXF as a resource class. | [TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742) |
-| `tags` | `xml/xmlcore/parse#positiveParseSystemIdTest`, `xml/xtransform/transform#positiveTransformXsltSystemIdTest` | `SAXParseException`: http access to the external document is blocked by the `accessExternalDTD` restriction. To triage: TomEE or harness JAXP configuration. | [TOMEE-4753](https://issues.apache.org/jira/browse/TOMEE-4753) |
 | `transactions` | 7 methods of `jta/ee/transactional/ClientEjblitejsfTest` | The JSF vehicle answers HTTP 500. The JSP, servlet and filtered-servlet vehicles now pass. | [TOMEE-4740](https://issues.apache.org/jira/browse/TOMEE-4740) |
 | `signature` | `ClientSignature{Jsp,Servlet}Test` | The combined `jakartaee-api` jar exposes Jakarta Batch and Messaging, which `javaee.level=web` does not declare. Fails on Plume as well as on the webprofile distribution. | [TOMEE-4739](https://issues.apache.org/jira/browse/TOMEE-4739) |
 

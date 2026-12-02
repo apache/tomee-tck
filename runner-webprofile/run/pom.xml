@@ -465,6 +465,9 @@
     <!-- Exclusions are TomEE-distribution-specific; run-platform-suite.sh
          selects exclusions/<classifier>/<partition>.txt when it exists. -->
     <tck.exclusions.file>${project.basedir}/../exclusions/${tck.partition}.txt</tck.exclusions.file>
+    <!-- Extra TomEE JVM options a partition needs, appended to catalina_opts
+         in arquillian.xml; empty unless a partition profile sets it. -->
+    <tck.server.opts></tck.server.opts>
     <tck.protocol>servlet</tck.protocol>
     <tck.test>**/*IT.java</tck.test>
     <tck.groups>web &amp; !tck-javatest</tck.groups>
@@ -654,14 +657,21 @@ CALL SYSCS_UTIL.SYSCS_SET_DATABASE_PROPERTY('derby.database.classpath', 'CTS1.Pe
       <!-- The Jakarta Tags SQL tests connect as cts1 through the jstl.db.*
            properties and read jstl_tab1..3 in schema CTS1. The DDL and seed
            rows are the Platform TCK's release/bin/sql/derby/derby.ddl.jstl.sql
-           (COMMON-11.0.3-RELEASE) without its DROP statements. -->
-      <id>tags-database</id>
+           (COMMON-11.0.3-RELEASE) without its DROP statements.
+           The x:parse and x:transform systemId tests resolve external
+           documents over http, which the JDK's JAXP defaults refuse; the
+           server JVM gets the same JAXP options the Platform TCK's GlassFish
+           tags runner (glassfish-runner/tags-tck/tags-tck-run/pom.xml) sets. -->
+      <id>tags-partition</id>
       <activation>
         <property>
           <name>tck.partition</name>
           <value>tags</value>
         </property>
       </activation>
+      <properties>
+        <tck.server.opts>-Djavax.xml.accessExternalStylesheet=all -Djavax.xml.accessExternalSchema=all -Djavax.xml.accessExternalDTD=file,http</tck.server.opts>
+      </properties>
       <build>
         <plugins>
           <plugin>
