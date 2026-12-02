@@ -1,13 +1,9 @@
-# Java 21, 2026-07-14: TomEE's CDI transactional interceptors do not preserve
-# the transaction state required by the Platform TCK across the servlet, JSP,
-# JSF, and filtered-servlet vehicles. Failures include REQUIRED/REQUIRES_NEW
-# propagation, rollbackOn/dontRollbackOn handling, and TransactionScoped
-# context activation. A failed method also contaminates later methods in the
-# same deployment, so these four vehicle classes are excluded as a unit.
+# Java 21, 2026-12-02 (main-tck-pipeline #17): only the JSF vehicle of the
+# CDI @Transactional tests still fails; 7 of its methods get HTTP 500 from
+# faces/ejblitejsf_vehicle.xhtml. The JSP, servlet and filtered-servlet
+# vehicles pass since TOMEE-4652. Tracked in
+# https://issues.apache.org/jira/browse/TOMEE-4740
 **/transactional/ClientEjblitejsfTest.java
-**/transactional/ClientEjblitejspTest.java
-**/transactional/ClientEjbliteservletTest.java
-**/transactional/ClientEjbliteservlet2Test.java
 
 # The rollback, setRollbackOnly and timeout UserTransaction classes (JSP and
 # servlet vehicles) are re-enabled: the request-thread transaction leak behind

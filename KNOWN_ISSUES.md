@@ -19,7 +19,7 @@ Detail lives next to each runner:
 
 | Suite | Baseline result | Excluded | Root cause |
 |---|---|---|---|
-| Platform catalog (Plume) | all retained partitions pass | reviewed lists per partition | see [KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md) |
+| Platform catalog (Plume) | CI runs it without exclusions; #17 (2026-12-02): 9,969 / 10,096 tests pass (98.7%) | reviewed lists per partition, for local runs | see [KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md) |
 | annotations | passes | — | — |
 | di | 50/50 pass | — | — |
 | concurrency | 197 tests, 0 F + 0 E (14 TCK skips), signature passes | — | — |
@@ -131,7 +131,9 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
    vehicles are re-enabled, pending a re-run.)
 7. **Jakarta Tags TLD registration** — fixed by TOMEE-4651 (TomEE registers
    the `jakarta.tags.*` URIs); the 50 Tags classes and the EJB Lite JSP
-   vehicles are re-enabled, pending a re-run.
+   vehicles are re-enabled, pending a re-run. The 57 JSTL SQL tests that
+   failed in #17 because the harness did not create the `jstl_tab*` tables
+   are re-enabled; the Tags partition now creates them.
 8. **Transactions — cross-request `UserTransaction` state leakage across
    pooled servlet requests.** Fixed by TOMEE-4652 (the leftover transaction
    is rolled back at the end of the request); the standalone exclusions and

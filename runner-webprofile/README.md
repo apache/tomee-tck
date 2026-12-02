@@ -91,8 +91,8 @@ TCK_EXCLUSIONS=none runner-webprofile/run-platform-suite.sh servlet rest
 ```
 
 The manifest contains 1,132 Platform TCK classes. After the reviewed TomEE
-compatibility exclusions, 920 classes remain enabled on the default Plume
-distribution (673 on the OpenJPA-based `webprofile` distribution, whose
+compatibility exclusions, 1,118 classes remain enabled on the default Plume
+distribution (871 on the OpenJPA-based `webprofile` distribution, whose
 provider blocks most of the persistence catalog). The counts were re-derived independently from the published
 11.0.3 jars by scanning class-level (and inherited) JUnit `@Tag` annotations;
 every artifact in `jakarta.tck:artifacts-bom` carrying classes in the strict

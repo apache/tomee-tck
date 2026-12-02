@@ -3,5 +3,12 @@
 # entityManagerFactoryCloseExceptions vehicles failed after their test because
 # TomEE's undeploy closed the EntityManagerFactory the test had already closed.
 # TOMEE-4650 guards undeploy against an already-closed EMF, so both vehicles
-# (ClientPmservletTest, ClientPuservletTest) are re-enabled and nothing is
-# excluded here.
+# (ClientPmservletTest, ClientPuservletTest) are re-enabled.
+
+# Java 21, 2026-12-02 (main-tck-pipeline #17), new since #16: autoCloseableTest
+# fails in both servlet vehicles because the EntityManagerFactory it creates is
+# an OpenJPA one on Plume ("A JDBC driver or data source class name must be
+# specified in the openjpa.ConnectionDriverName ..."). Tracked in
+# https://issues.apache.org/jira/browse/TOMEE-4752
+**/ee/jakarta/tck/persistence/core/entityManager/Client1PmservletTest.java#autoCloseableTest
+**/ee/jakarta/tck/persistence/core/entityManager/Client1PuservletTest.java#autoCloseableTest

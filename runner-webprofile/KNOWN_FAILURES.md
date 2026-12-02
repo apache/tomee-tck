@@ -1,44 +1,65 @@
 # Known Web Profile compatibility gaps
 
-Exclusions keep the remaining suite runnable; they do not turn a result into a
-compatibility pass. Each entry corresponds to a narrow pattern in `exclusions/`.
+CI runs the Platform catalog without exclusions (`TCK_EXCLUSIONS=none`), so
+the latest `main-tck-pipeline` run is the source of truth for what fails. The
+exclusion files in `exclusions/` record the same gaps for local runs with the
+default `TCK_EXCLUSIONS=reviewed`; every entry there corresponds to a row
+below. Exclusions do not turn a result into a compatibility pass.
 
 The EclipseLink-based TomEE Plume distribution is the default target under
-test. The table below reflects the default Plume suite; the persistence
-results are in the [TomEE Plume section](#tomee-plume-eclipselink) below.
-`TOMEE_CLASSIFIER=webprofile` runs use the overrides in
-`exclusions/webprofile/` instead.
+test. `TOMEE_CLASSIFIER=webprofile` runs use the overrides in
+`exclusions/webprofile/` instead (OpenJPA, see
+[TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)).
 
 The generated TomEE overlay also replaces `taglibs-shade`, which still contains
 legacy JSTL TLD URIs, with the Jakarta Tags 3.0 API and GlassFish
 implementation. Since TOMEE-4651 TomEE registers the `jakarta.tags.*` TLD
-URIs, so the Tags partition and the EJB Lite JSP vehicles run again.
+URIs, so the Tags partition and the EJB Lite JSP vehicles run.
 
-| Partition | Excluded class | Reproduced | Product gap |
+## Results of main-tck-pipeline #17
+
+TomEE 11.0.0-SNAPSHOT (`main`, Plume), Java 21, 2026-12-02, no exclusions:
+**9,969 of 10,096 tests pass (98.7%)**, 1,098 of 1,132 classes fully.
+
+| Partition | Tests passed | Classes fully passing |
+|---|---|---|
+| `jdbc` | 2,462 / 2,462 | 152 / 152 |
+| `enterprise-beans-30` | 1,725 / 1,745 | 270 / 282 |
+| `enterprise-beans-32` | 456 / 456 | 72 / 72 |
+| `expression-language` | 717 / 717 | 72 / 72 |
+| `json-binding` | 8 / 10 | 4 / 6 |
+| `json-processing` | 38 / 38 | 4 / 4 |
+| `pages` | 18 / 18 | 2 / 2 |
+| `persistence-servlet` | 0 / 1 | 0 / 1 |
+| `persistence-javatest` | 3,809 / 3,811 | 448 / 450 |
+| `rest` | 95 / 129 | 12 / 18 |
+| `tags` | 482 / 541 | 42 / 50 |
+| `transactions` | 147 / 154 | 15 / 16 |
+| `websocket-platform` | 12 / 12 | 5 / 5 |
+| `signature` | 0 / 2 | 0 / 2 |
+
+The 57 `tags` SQL failures of #17 (Derby "Table/View 'JSTL_TAB1' does not
+exist") were harness work: the Tags partition now creates the JSTL tables
+from `environment/database/jstl-derby.ddl.sql`. A local run of the `tags`
+partition without exclusions (TomEE 11.0.0-SNAPSHOT Plume, Java 21,
+2026-12-02) passed 539 of 541 tests and 48 of 50 classes: the six
+`jstl/spec/sql` classes (117 tests) and `jstl/compat/onedotzero` (38 tests)
+passed completely, and only the two TOMEE-4753 XML tests failed.
+
+## Open gaps
+
+| Partition | Failing | Cause | Tracking |
 |---|---|---|---|
-| `enterprise-beans-30` | Three Faces/CDI lifecycle or concurrency classes | Java 21, 2026-07-14 | OpenWebBeans refuses to proxy interceptor hierarchies containing final lifecycle or business-interceptor methods, so deployment fails before the EJB assertions. Corresponding servlet variants remain enabled. |
-| `enterprise-beans-30` | Twenty-one bean- and container-managed transaction vehicle classes | Java 21, 2026-07-14 | TomEE reports that an EJB started but did not complete a transaction while the tests exercise transaction-attribute semantics across singleton, stateful, and stateless beans. |
-| `signature` | Both Web Profile signature vehicle wrappers | Java 21, 2026-07-14 | TomEE's `webprofile` distribution exposes Jakarta Batch and Jakarta Messaging packages through its combined `jakartaee-api` jar even though these optional technologies are not declared by `javaee.level=web`. The required Web Profile packages, including the corrected Jakarta Tags API, pass the signature check. Optional technologies must instead be removed from this distribution or declared and covered by their complete TCKs. |
-| `json-binding` | Serializer customization CDI test in JSP and servlet vehicles | Java 21, 2026-07-14 | TomEE's Johnzon integration does not inject the CDI-managed field in the `@JsonbTypeDeserializer` used for a nested generic type. CDI adapter injection and provider-selection tests remain covered. |
-| `transactions` | Four `jta.ee.transactional.ClientEjblite*Test` vehicle classes | Java 21, 2026-07-14 | TomEE's CDI transactional interceptors fail transaction propagation, rollback-rule, and `TransactionScoped` context assertions across the servlet, JSP, JSF, and filtered-servlet vehicles. A failed assertion can leave transaction state active and cascade into later methods, so the affected vehicle classes are excluded as a unit. |
-| `persistence-servlet` | `ee.jakarta.tck.persistence.ee.cdi.ServletEMLookupTest` | Java 21, 2026-07-17 | TomEE does not register the Jakarta Persistence 3.2 CDI qualifier beans (`EntityManagerFactory`/`EntityManager`/`PersistenceUnitUtil`) declared in `persistence.xml`; deployment fails with an `UnsatisfiedResolutionException` for `@CtsEm2Qualifier`. |
-| `rest` | Two methods in `jaxrs21.platform.providers.jsonp.JAXRSClientIT` | Java 21, 2026-07-14 | The TomEE/CXF client has no message-body writer for scalar JSON-P `JsonString` and `JsonNumber` entities. This is part of the default-provider work tracked by [TOMEE-4436](https://issues.apache.org/jira/browse/TOMEE-4436). |
-| `rest` | Ten methods in `platform.beanvalidation.annotation.JAXRSClientIT`, plus both exception-mapper classes | Java 21, 2026-07-14 | `CxfRsHttpListener` does not install JAX-RS Bean Validation interceptors when CDI is active, so invalid arguments and return values are not validated. This remains recorded under the [TomEE REST TCK umbrella](https://issues.apache.org/jira/browse/TOMEE-4166). |
-| `rest` | `platform.environment.servlet.JAXRSClientIT#checkServletExtensionTest` | Java 21, 2026-07-14 | `@Context ServletConfig` resolves to `null` through `OpenEJBRestServlet`; the other three servlet-environment tests pass. This remains recorded under the [TomEE REST TCK umbrella](https://issues.apache.org/jira/browse/TOMEE-4166). |
-| `rest` | `platform.managedbean299.JAXRSClientIT` | Java 21, 2026-07-14 | TomEE hands the CDI-managed `ApplicationHolderSingleton` to CXF as a constructible resource class. CXF rejects its non-public constructor and the application has no active endpoints. This remains recorded under the [TomEE REST TCK umbrella](https://issues.apache.org/jira/browse/TOMEE-4166). |
+| `enterprise-beans-30` | 5 Faces vehicle classes (`interceptor/singleton/lifecycle/{annotated,descriptor}`, `singleton/concurrency/{bean,container/annotated}`, `singleton/lifecycle/interceptor`) | Deployment fails ("couldn't start owb context"): OpenWebBeans refuses to proxy interceptor hierarchies with final lifecycle or business-interceptor methods. The servlet and JSP variants pass. | [TOMEE-4750](https://issues.apache.org/jira/browse/TOMEE-4750) |
+| `enterprise-beans-30` | `list`, `listBindings`, `close` in all 4 `naming/context` vehicles (12 tests) | `java:comp/env` in web components is Tomcat's `NamingContext`, which lists extra bindings and fails `close()`. | [TOMEE-4658](https://issues.apache.org/jira/browse/TOMEE-4658) |
+| `enterprise-beans-30` | `tx/bm/singleton/rw` `postConstructTransaction` in the servlet, filtered-servlet and JSF vehicles (3 tests) | A transaction started by the bean-managed singleton's `@PostConstruct` is not handled as required. The other 24 `tx/**` classes (164 tests) now pass. | [TOMEE-4653](https://issues.apache.org/jira/browse/TOMEE-4653) |
+| `json-binding` | `SerializersCustomizationCDI{Jsp,Servlet}Test#testCDISupport` | Johnzon does not inject the CDI-managed field of the `@JsonbTypeDeserializer` used for a nested generic type. | [TOMEE-4751](https://issues.apache.org/jira/browse/TOMEE-4751) |
+| `persistence-servlet` | `ServletEMLookupTest` | TomEE does not register the Jakarta Persistence 3.2 CDI beans for `persistence.xml` units; deployment fails with `UnsatisfiedResolutionException` for `@CtsEm2Qualifier`. | [TOMEE-4661](https://issues.apache.org/jira/browse/TOMEE-4661) |
+| `persistence-javatest` | `core/entityManager/Client1{Pm,Pu}servletTest#autoCloseableTest`, new since #16 | The `EntityManagerFactory` the test creates is an OpenJPA one on Plume and fails for want of `openjpa.ConnectionDriverName`. To triage. | [TOMEE-4752](https://issues.apache.org/jira/browse/TOMEE-4752) |
+| `rest` | 34 tests: `jaxrs21/platform/providers/jsonp` (2), `platform/beanvalidation/*` (24), `platform/environment/servlet#checkServletExtensionTest` (1), `platform/managedbean299` (7) | No CXF client writer for scalar JSON-P entities; no JAX-RS Bean Validation interceptors when CDI is active; `@Context ServletConfig` is `null` through `OpenEJBRestServlet`; the CDI-managed `Application` is handed to CXF as a resource class. | [TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742) |
+| `tags` | `xml/xmlcore/parse#positiveParseSystemIdTest`, `xml/xtransform/transform#positiveTransformXsltSystemIdTest` | `SAXParseException`: http access to the external document is blocked by the `accessExternalDTD` restriction. To triage: TomEE or harness JAXP configuration. | [TOMEE-4753](https://issues.apache.org/jira/browse/TOMEE-4753) |
+| `transactions` | 7 methods of `jta/ee/transactional/ClientEjblitejsfTest` | The JSF vehicle answers HTTP 500. The JSP, servlet and filtered-servlet vehicles now pass. | [TOMEE-4740](https://issues.apache.org/jira/browse/TOMEE-4740) |
+| `signature` | `ClientSignature{Jsp,Servlet}Test` | The combined `jakartaee-api` jar exposes Jakarta Batch and Messaging, which `javaee.level=web` does not declare. Fails on Plume as well as on the webprofile distribution. | [TOMEE-4739](https://issues.apache.org/jira/browse/TOMEE-4739) |
 
-## TomEE Plume (EclipseLink)
-
-The complete 450-class `persistence-javatest` catalog and the
-`persistence-servlet` class were run against the TomEE Plume snapshot
-(EclipseLink 5.0.1) on Java 21, 2026-07-17, with no exclusions applied.
-448 of 450 javatest classes pass (3,817 tests). The default persistence
-exclusions (`exclusions/persistence-javatest.txt` and
-`exclusions/persistence-servlet.txt`) contain only:
-
-| Partition | Excluded class | Reproduced | Product gap |
-|---|---|---|---|
-| `persistence-servlet` | `ee.jakarta.tck.persistence.ee.cdi.ServletEMLookupTest` | Java 21, 2026-07-17 | TomEE does not register the Jakarta Persistence 3.2 CDI qualifier beans (`EntityManagerFactory`/`EntityManager`/`PersistenceUnitUtil`) declared in `persistence.xml`; deployment fails with an `UnsatisfiedResolutionException` for `@CtsEm2Qualifier`. |
-
-All remaining partitions were re-run on Plume on Java 21, 2026-07-17: every
-partition passes with the same expectations and exclusions recorded above.
+All open TomEE gaps are collected under
+[TOMEE-4746](https://issues.apache.org/jira/browse/TOMEE-4746).
