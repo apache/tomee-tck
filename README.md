@@ -230,6 +230,13 @@ labelled `ubuntu` with Docker. There are no `ephemeral` agents on ci-builds.
 The orchestrator's result is the worst of its suite builds: a failed suite
 build fails its stage and the run, an unstable one marks them unstable.
 
+The Platform partitions run without their exclusion lists
+(`TCK_EXCLUSIONS=none`, see `runner-webprofile/README.md`), so the test report
+shows every Platform failure, including the reviewed gaps. A Platform suite
+with failing tests is therefore unstable rather than failed; it fails only when
+the partition did not run completely. The standalone suites keep their reviewed
+exclusion lists (`runner-standalone/exclusions/`) and are expected green.
+
 See `runner-webprofile/README.md` for the available artifact profiles and the
 coverage gaps that remain before this can produce a certification result.
 

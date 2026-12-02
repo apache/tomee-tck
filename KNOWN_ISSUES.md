@@ -247,14 +247,20 @@ _None outstanding._
 
 ## What CI runs
 
-`Jenkinsfile` stages: environment validation, smoke (JDK 17/21), the full
-Platform catalog on Plume plus `persistence-javatest` on the webprofile ZIP,
-and the standalone suites `annotations`, `di`, `el`, `concurrency`, `data`,
-`servlet`, `pages`, `rest`, `validation`, `websocket`, `jsonp`, `jsonb`,
-`debugging`, `persistence`, `transactions`, `cdi`, `cdi-ee`, `security`,
-`security-old`, `authentication`, `faces`, `faces-old`, `mail` — all with
-default exclusions, all expected green. Each runner fails its own build on a red
-result through a `verify-tck-result` step: the JavaTest runners (`faces-old`,
+`Jenkinsfile` stages: environment validation, smoke (JDK 17/21), then, for the
+distribution selected by `TOMEE_CLASSIFIER` (Plume by default), the full
+Platform catalog and the standalone suites `annotations`, `di`, `el`,
+`concurrency`, `data`, `servlet`, `pages`, `rest`, `validation`, `websocket`,
+`jsonp`, `jsonb`, `debugging`, `persistence`, `transactions`, `cdi`, `cdi-ee`,
+`security`, `security-old`, `authentication`, `faces`, `faces-old`, `mail`.
+Each suite runs as its own `main-tck-suite` build (`jenkins/suite.Jenkinsfile`).
+
+The Platform catalog runs without exclusions (`TCK_EXCLUSIONS=none`), so its
+test report shows every Platform failure, including the gaps listed in
+[KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md); those suites are
+expected unstable until the gaps are fixed. The standalone suites run with their
+reviewed exclusions and are expected green. Each runner fails its own build on a
+red result through a `verify-tck-result` step: the JavaTest runners (`faces-old`,
 `security-old`, `transactions`, `mail`) check the harness exit code, and the
 invoker-driven source reactors (`security`, `authentication`, `faces`) aggregate
 the inner surefire/failsafe reports and fail on any failure, error, or module
@@ -274,7 +280,7 @@ checked-in Maven wrapper bootstraps Maven inside the container. The modern
 `faces` branch instead uses a container that bundles JDK 21, Maven, and a
 matching Chrome/chromedriver pair (`markhobson/maven-chrome:jdk-21`), because
 its `old-tck-selenium` modules drive a real Chrome through Selenium and the
-ASF `ubuntu && ephemeral` agents ship no browser binary; it runs with
+ASF `ubuntu` agents ship no browser binary; it runs with
 `--shm-size=2g` so headless Chrome has enough shared memory. The `faces-old`
 JavaTest half needs no browser and uses the plain JDK 21 image like the other
 suites.

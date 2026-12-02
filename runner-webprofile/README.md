@@ -80,6 +80,16 @@ Source and post-exclusion counts are separate manifest columns. Every reduction
 must be explained in [`KNOWN_FAILURES.md`](KNOWN_FAILURES.md) and in the matching
 file under `exclusions/`.
 
+`TCK_EXCLUSIONS=none` runs every partition without its exclusion list and
+checks the source count instead. Failing tests then land in the reports
+without failing the build, while an incomplete partition still fails it. CI
+runs the Platform catalog this way, so its test report shows every Platform
+failure, including the reviewed gaps:
+
+```shell
+TCK_EXCLUSIONS=none runner-webprofile/run-platform-suite.sh servlet rest
+```
+
 The manifest contains 1,132 Platform TCK classes. After the reviewed TomEE
 compatibility exclusions, 920 classes remain enabled on the default Plume
 distribution (673 on the OpenJPA-based `webprofile` distribution, whose

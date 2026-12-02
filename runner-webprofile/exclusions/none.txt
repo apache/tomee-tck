@@ -1,0 +1,2 @@
+# No exclusions: run-platform-suite.sh uses this file for every partition when
+# TCK_EXCLUSIONS=none, so the run covers every web-tagged class.

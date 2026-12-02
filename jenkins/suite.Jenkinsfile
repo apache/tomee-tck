@@ -282,6 +282,13 @@ pipeline {
               if (params.TOMEE_VERSION) {
                 environment << "TOMEE_VERSION=${params.TOMEE_VERSION}"
               }
+              // The Platform catalog runs without its exclusion lists, so CI
+              // shows every Platform failure: failing tests mark the suite
+              // unstable, a partition that did not run completely fails it.
+              // The standalone suites keep their reviewed exclusion lists.
+              if (kind == 'platform') {
+                environment << 'TCK_EXCLUSIONS=none'
+              }
 
               timeout(time: timeouts[params.SUITE.trim()] ?: timeouts[kind], unit: 'MINUTES') {
                 docker.image(image).inside(dockerArgs) {

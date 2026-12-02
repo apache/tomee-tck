@@ -16,3 +16,8 @@ possible class or method and add, immediately above it:
 
 An exclusion is a recorded compatibility gap, not a passing test. Never use
 `testFailureIgnore` or a wildcard that hides unrelated tests.
+
+CI runs the Platform catalog with `TCK_EXCLUSIONS=none`, which ignores these
+files (it uses `none.txt`) and reports the excluded tests as failures. The
+files remain the reviewed record of each gap and still apply to local runs by
+default. Delete an entry once CI shows the test passing.

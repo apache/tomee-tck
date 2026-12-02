@@ -41,6 +41,21 @@ if [ -f "$OVERRIDES" ]; then
   MANIFEST="$MERGED"
 fi
 
+# TCK_EXCLUSIONS=reviewed (the default) applies the reviewed exclusion list of
+# each partition and expects the post-exclusion class count. TCK_EXCLUSIONS=none
+# runs every web-tagged class of the partition, expects the source class count,
+# and records failing tests in the reports instead of failing the build, so a
+# run shows the complete compatibility picture; the class count guard still
+# fails a run that did not execute the whole partition. CI runs the Platform
+# catalog this way.
+TCK_EXCLUSIONS=${TCK_EXCLUSIONS:-reviewed}
+case "$TCK_EXCLUSIONS" in
+  reviewed|none) ;;
+  *)
+    echo "Unknown TCK_EXCLUSIONS '$TCK_EXCLUSIONS'; supported: reviewed, none" >&2
+    exit 2 ;;
+esac
+
 if [ "$PROTOCOL" != "servlet" ] && [ "$PROTOCOL" != "javatest" ]; then
   echo "Unknown protocol '$PROTOCOL'; supported protocols: servlet, javatest" >&2
   exit 2
@@ -70,12 +85,19 @@ while IFS="$TAB" read -r partition artifact protocol groups source_classes expec
   [ "$protocol" = "$PROTOCOL" ] || continue
   [ -z "$ONLY_PARTITION" ] || [ "$partition" = "$ONLY_PARTITION" ] || continue
 
-  exclusions_file="$SCRIPT_DIR/exclusions/$partition.txt"
-  if [ -f "$SCRIPT_DIR/exclusions/$TOMEE_CLASSIFIER/$partition.txt" ]; then
-    exclusions_file="$SCRIPT_DIR/exclusions/$TOMEE_CLASSIFIER/$partition.txt"
+  failure_ignore=false
+  if [ "$TCK_EXCLUSIONS" = none ]; then
+    exclusions_file="$SCRIPT_DIR/exclusions/none.txt"
+    expected_classes=$source_classes
+    failure_ignore=true
+  else
+    exclusions_file="$SCRIPT_DIR/exclusions/$partition.txt"
+    if [ -f "$SCRIPT_DIR/exclusions/$TOMEE_CLASSIFIER/$partition.txt" ]; then
+      exclusions_file="$SCRIPT_DIR/exclusions/$TOMEE_CLASSIFIER/$partition.txt"
+    fi
   fi
 
-  echo "Running $partition: $artifact ($groups; classifier: $TOMEE_CLASSIFIER; source: $source_classes, expected after exclusions: $expected_classes)"
+  echo "Running $partition: $artifact ($groups; classifier: $TOMEE_CLASSIFIER; exclusions: $TCK_EXCLUSIONS; source: $source_classes, expected: $expected_classes)"
   report_dir="$SCRIPT_DIR/run/target/failsafe-reports/$partition"
   rm -rf "$report_dir"
   "$ROOT_DIR/mvnw" \
@@ -88,6 +110,7 @@ while IFS="$TAB" read -r partition artifact protocol groups source_classes expec
     "-Dtck.groups=$groups" \
     "-Dtck.test=$test_pattern" \
     "-Dtck.exclusions.file=$exclusions_file" \
+    "-Dmaven.test.failure.ignore=$failure_ignore" \
     "-Dtomee.http.port=$TOMEE_HTTP_PORT" \
     "-Dtomee.https.port=$TOMEE_HTTPS_PORT" \
     "-Dtomee.shutdown.port=$TOMEE_SHUTDOWN_PORT" \
