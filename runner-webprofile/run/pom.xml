@@ -469,6 +469,15 @@
          in arquillian.xml; empty unless a partition profile sets it. -->
     <tck.server.opts></tck.server.opts>
     <tck.protocol>servlet</tck.protocol>
+    <!-- ts.jte javaee.level: the optional technologies the distribution
+         declares. This default matches the plume classifier;
+         run-platform-suite.sh sets it per classifier. -->
+    <tck.javaee.level>web jms batch</tck.javaee.level>
+    <!-- Extra packages for ts.jte optional.tech.packages.to.ignore (with a
+         leading comma), set by run-platform-suite.sh for the distributions
+         that expose the Jakarta Batch and Messaging APIs without
+         implementing them; empty for plume. -->
+    <tck.optional.tech.packages.to.ignore.extra></tck.optional.tech.packages.to.ignore.extra>
     <tck.test>**/*IT.java</tck.test>
     <tck.groups>web &amp; !tck-javatest</tck.groups>
     <tck.host>localhost</tck.host>

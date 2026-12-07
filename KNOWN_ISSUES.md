@@ -162,7 +162,10 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
    re-enabled, pending a re-run.)
 10. **webprofile ZIP signature leak** — the combined `jakartaee-api` jar
     exposes Jakarta Batch and Messaging packages although `javaee.level=web`
-    does not declare them; strip them or declare and certify them.
+    does not declare them. The signature check ignores these packages for
+    webprofile and microprofile (TOMEE-4739); plume and plus declare both
+    (`javaee.level=web jms batch`) and pass. MyFaces 4.1.4's
+    `UIComponent.getRenderer` signature still fails the webprofile run.
 11. **WebSocket 2.2 extension advertising (Tomcat)** — the server-side
     configurator reports the extensions the client requested and negotiated.
     TomEE's client-side WebSocket container (Tomcat's `tomcat-websocket`)

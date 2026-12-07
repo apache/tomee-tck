@@ -1,6 +1,9 @@
-# Java 21, 2026-07-14: Johnzon does not inject the CDI-managed dependency into
-# the @JsonbTypeDeserializer used for a nested generic type. Adapter injection
-# and JSON-B provider selection pass in both vehicles. Tracked in
-# https://issues.apache.org/jira/browse/TOMEE-4751
+# Java 21, 2026-12-07: a TCK bug, not a TomEE one. The CDI deserializer
+# AnimalListDeserializerInjected assumes the parser still sits before
+# START_ARRAY; the accepted challenge jakartaee/jsonb-api#344 fixed the same
+# loop in the JSON-B TCK (jakartaee/jsonb-api#413), but Platform TCK 11.0.3
+# does not carry that fix yet; it is proposed in
+# https://github.com/jakartaee/platform-tck/pull/2757 . Remove these entries
+# once a Platform TCK release contains it. Injection itself works (TOMEE-4751).
 **/customizedmapping/serializers/SerializersCustomizationCDIJspTest.java
 **/customizedmapping/serializers/SerializersCustomizationCDIServletTest.java

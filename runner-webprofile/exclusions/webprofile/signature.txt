@@ -1,0 +1,6 @@
+# Java 21, 2026-12-07: with the Jakarta Batch and Messaging packages ignored
+# (run-platform-suite.sh), the only difference left is
+# MyFaces 4.1.4 declaring UIComponent.getRenderer with a signature that differs
+# from Faces 4.1. Both vehicle wrappers execute the same Web Profile check.
+**/ClientSignatureJspTest.java
+**/ClientSignatureServletTest.java

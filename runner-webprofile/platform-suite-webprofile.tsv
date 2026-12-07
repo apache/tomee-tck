@@ -1,5 +1,6 @@
 # Per-partition overrides applied on top of platform-suite.tsv when
 # TOMEE_CLASSIFIER=webprofile (the OpenJPA-based ZIP). Rows replace the base
-# row with the same id; only the persistence expectations differ.
+# row with the same id: the persistence and signature expectations differ.
 # id	artifact	protocol	junit_tag_expression	source_classes	expected_executed_classes	failsafe_include
 persistence-javatest	persistence-platform-tck-tests	javatest	web & tck-javatest	450	203	**/*Test.java
+signature	signaturevalidation	javatest	web	2	0	**/ClientSignatureJspTest.java,**/ClientSignatureServletTest.java

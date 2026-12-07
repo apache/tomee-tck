@@ -23,6 +23,15 @@ case "$TOMEE_CLASSIFIER" in
     echo "Unknown TOMEE_CLASSIFIER '$TOMEE_CLASSIFIER'; supported: webprofile, microprofile, plus, plume" >&2
     exit 2 ;;
 esac
+# The optional technologies the distribution declares (ts.jte javaee.level),
+# which the signature test checks: plume and plus ship Jakarta Messaging and
+# Batch, webprofile and microprofile do not. Their combined jakartaee-api jar
+# still carries both APIs, so the signature test ignores those packages there.
+BATCH_JMS_PACKAGES=",jakarta.batch.api,jakarta.batch.api.chunk,jakarta.batch.api.chunk.listener,jakarta.batch.api.listener,jakarta.batch.api.partition,jakarta.batch.operations,jakarta.batch.runtime,jakarta.batch.runtime.context,jakarta.jms"
+case "$TOMEE_CLASSIFIER" in
+  plume|plus) JAVAEE_LEVEL="web jms batch"; OPTIONAL_PACKAGES_TO_IGNORE="" ;;
+  *) JAVAEE_LEVEL="web"; OPTIONAL_PACKAGES_TO_IGNORE="$BATCH_JMS_PACKAGES" ;;
+esac
 
 # TOMEE_VERSION points the suite at a specific TomEE build -- typically one
 # environment/tomee/build-tomee.sh produced from a tag or branch. Unset, the
@@ -107,6 +116,8 @@ while IFS="$TAB" read -r partition artifact protocol groups source_classes expec
     "-Dtck.artifact=$artifact" \
     "-Dtck.partition=$partition" \
     "-Dtck.protocol=$protocol" \
+    "-Dtck.javaee.level=$JAVAEE_LEVEL" \
+    "-Dtck.optional.tech.packages.to.ignore.extra=$OPTIONAL_PACKAGES_TO_IGNORE" \
     "-Dtck.groups=$groups" \
     "-Dtck.test=$test_pattern" \
     "-Dtck.exclusions.file=$exclusions_file" \
