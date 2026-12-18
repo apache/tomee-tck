@@ -31,7 +31,7 @@ listed have none.
 | | | `<f:validateWholeBean>` emits no cross-field message | [TOMEE-4646](https://issues.apache.org/jira/browse/TOMEE-4646) |
 | | | CDI method-validation message missing from the page | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647) |
 | | | `Issue2162IT`: ajax script count differs under Chrome (passes under HtmlUnit) | — |
-| `jsonb` | 2 methods | Johnzon 2.1.0: no CDI injection into `JsonbDeserializer`; `@JsonbDateFormat` ignored on a `@JsonbCreator` parameter with `@JsonbTypeInfo` | [TOMEE-4436](https://issues.apache.org/jira/browse/TOMEE-4436) |
+| `jsonb` | 2 methods | Johnzon 2.1.0: no CDI injection into `JsonbDeserializer`; `@JsonbDateFormat` ignored on a `@JsonbCreator` parameter with `@JsonbTypeInfo` | — |
 | `rest` | 1 method | a path matching only the superclass `@Path` answers 405 instead of 404 | [TOMEE-4741](https://issues.apache.org/jira/browse/TOMEE-4741) |
 | `security` | 2 classes | OpenID default modules fail token validation | [TOMEE-4660](https://issues.apache.org/jira/browse/TOMEE-4660) |
 | `websocket` | 3 methods | the client container always advertises `permessage-deflate` | [TOMEE-4656](https://issues.apache.org/jira/browse/TOMEE-4656) |
