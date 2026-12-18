@@ -1,0 +1,6 @@
+# TCK bug: AnimalListDeserializerInjected assumes a parser position that the
+# accepted challenge https://github.com/jakartaee/jsonb-api/issues/344 ruled
+# out. Fixed in the JSON-B TCK (https://github.com/jakartaee/jsonb-api/pull/413),
+# not yet in Platform TCK 11.0.3: https://github.com/jakartaee/platform-tck/pull/2757
+**/customizedmapping/serializers/SerializersCustomizationCDIJspTest.java
+**/customizedmapping/serializers/SerializersCustomizationCDIServletTest.java

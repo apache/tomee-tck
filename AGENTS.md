@@ -51,7 +51,8 @@ red or excluded.
 - **Standalone suites** run with their reviewed exclusion lists in
   `runner-standalone/exclusions/` and are expected green in CI.
 - **The Platform catalog runs in CI without exclusions** (`TCK_EXCLUSIONS=none`),
-  so its report shows every gap; the files in `runner-webprofile/exclusions/`
+  except TCK bugs with a challenge (`runner-webprofile/exclusions/tck-challenges/`),
+  so its report shows every TomEE gap; the files in `runner-webprofile/exclusions/`
   are the reviewed record of those gaps and still apply to local runs.
 - An exclusion is a recorded compatibility gap, never a pass. Exclude the
   narrowest class or method, explain it right above the entry (observed

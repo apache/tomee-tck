@@ -99,6 +99,13 @@ while IFS="$TAB" read -r partition artifact protocol groups source_classes expec
     exclusions_file="$SCRIPT_DIR/exclusions/none.txt"
     expected_classes=$source_classes
     failure_ignore=true
+    # TCK bugs with a challenge are excluded in every mode; whole-class
+    # entries reduce the expected class count.
+    if [ -f "$SCRIPT_DIR/exclusions/tck-challenges/$partition.txt" ]; then
+      exclusions_file="$SCRIPT_DIR/exclusions/tck-challenges/$partition.txt"
+      challenged_classes=$(grep -vE '^[[:space:]]*(#|$)' "$exclusions_file" | grep -vc '#' || true)
+      expected_classes=$((source_classes - challenged_classes))
+    fi
   else
     exclusions_file="$SCRIPT_DIR/exclusions/$partition.txt"
     if [ -f "$SCRIPT_DIR/exclusions/$TOMEE_CLASSIFIER/$partition.txt" ]; then
