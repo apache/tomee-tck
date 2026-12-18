@@ -132,6 +132,11 @@
                   <directory>${project.basedir}/../../environment/tomee/conf</directory>
                   <filtering>true</filtering>
                 </resource>
+                <!-- Unfiltered: context.xml keeps ${catalina.base} for Tomcat. -->
+                <resource>
+                  <directory>${project.basedir}/src/tomee-conf</directory>
+                  <filtering>false</filtering>
+                </resource>
               </resources>
             </configuration>
           </execution>

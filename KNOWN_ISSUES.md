@@ -159,7 +159,9 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
    deployment) and re-enabled, pending a re-run. (`java:comp` being
    mutable is fixed by TOMEE-4654 behind `openejb.forceReadOnlyAppNamingContext`,
    which the Platform run now sets; the `naming/context` vehicles are
-   re-enabled, pending a re-run.)
+   re-enabled. Their `close` tests also need `jndiExceptionOnFailedWrite="false"`
+   in the Platform run's `conf/context.xml` until TomEE ships a Tomcat release
+   with [tomcat#1290](https://github.com/apache/tomcat/pull/1290).)
 10. **webprofile ZIP signature leak** — the combined `jakartaee-api` jar
     exposes Jakarta Batch and Messaging packages although `javaee.level=web`
     does not declare them. The signature check ignores these packages for

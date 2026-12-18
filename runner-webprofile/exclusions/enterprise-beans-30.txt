@@ -14,14 +14,11 @@
 **/interceptor/singleton/lifecycle/descriptor/JsfClientEjblitejsfTest.java
 **/singleton/concurrency/container/annotated/JsfClientEjblitejsfTest.java
 
-# close on java:comp/env fails in all four naming/context vehicles: in web
-# components java:comp/env is Tomcat's NamingContext, whose close() throws
-# OperationNotSupportedException on a read-only context. Tracked in
-# https://bz.apache.org/bugzilla/show_bug.cgi?id=70401 (fix: apache/tomcat#1290)
-# and https://issues.apache.org/jira/browse/TOMEE-4658. list and listBindings
-# are re-enabled: apache/tomee#3233 no longer binds the java:comp, java:module,
-# java:app and java:global references below java:comp/env.
-**/naming/context/*Test.java#close
+# The naming/context close tests are re-enabled: the Platform run sets
+# jndiExceptionOnFailedWrite="false" in its conf/context.xml until TomEE ships
+# a Tomcat release with https://github.com/apache/tomcat/pull/1290
+# (https://bz.apache.org/bugzilla/show_bug.cgi?id=70401). list and listBindings
+# pass since apache/tomee#3233.
 
 # The naming/context write tests are re-enabled: the run sets
 # openejb.forceReadOnlyAppNamingContext=true (TOMEE-4654), which makes java:comp

@@ -47,12 +47,19 @@ as the Platform TCK's GlassFish tags runner sets them. A local run of the `tags`
 partition without exclusions (TomEE 11.0.0-SNAPSHOT Plume, 2026-12-02) passed
 all 541 tests in 50 classes.
 
+The `close` tests of the four `naming/context` vehicles need
+`jndiExceptionOnFailedWrite="false"`, which the Platform run sets in its own
+`conf/context.xml` (`runner-webprofile/run/src/tomee-conf`). In web components
+`java:comp/env` is Tomcat's `NamingContext`, whose `close()` fails on a
+read-only context ([Tomcat 70401](https://bz.apache.org/bugzilla/show_bug.cgi?id=70401),
+fixed by [tomcat#1290](https://github.com/apache/tomcat/pull/1290)). The
+setting is temporary: remove it once TomEE ships a Tomcat release with the fix.
+
 ## Open gaps
 
 | Partition | Failing | Cause | Tracking |
 |---|---|---|---|
 | `enterprise-beans-30` | 5 Faces vehicle classes (`interceptor/singleton/lifecycle/{annotated,descriptor}`, `singleton/concurrency/{bean,container/annotated}`, `singleton/lifecycle/interceptor`) | Deployment fails ("couldn't start owb context"): OpenWebBeans refuses to proxy interceptor hierarchies with final lifecycle or business-interceptor methods. The servlet and JSP variants pass. | [TOMEE-4750](https://issues.apache.org/jira/browse/TOMEE-4750) |
-| `enterprise-beans-30` | `close` in all 4 `naming/context` vehicles (4 tests) | `java:comp/env` in web components is Tomcat's `NamingContext`, whose `close()` fails on a read-only context. `list`/`listBindings` are fixed by apache/tomee#3233. | [TOMEE-4658](https://issues.apache.org/jira/browse/TOMEE-4658), [Tomcat 70401](https://bz.apache.org/bugzilla/show_bug.cgi?id=70401) / [tomcat#1290](https://github.com/apache/tomcat/pull/1290) |
 | `enterprise-beans-30` | `tx/bm/singleton/rw` `postConstructTransaction` in the servlet, filtered-servlet and JSF vehicles (3 tests) | A transaction started by the bean-managed singleton's `@PostConstruct` is not handled as required. The other 24 `tx/**` classes (164 tests) now pass. | [TOMEE-4653](https://issues.apache.org/jira/browse/TOMEE-4653) |
 | `json-binding` | `SerializersCustomizationCDI{Jsp,Servlet}Test#testCDISupport` | TCK bug: `AnimalListDeserializerInjected` assumes a parser position the JSON-B TCK challenge [jsonb-api#344](https://github.com/jakartaee/jsonb-api/issues/344) ruled out ([jsonb-api#413](https://github.com/jakartaee/jsonb-api/pull/413)); Platform TCK 11.0.3 does not carry the fix. | [platform-tck#2757](https://github.com/jakartaee/platform-tck/pull/2757) |
 | `persistence-servlet` | `ServletEMLookupTest` | TomEE does not register the Jakarta Persistence 3.2 CDI beans for `persistence.xml` units; deployment fails with `UnsatisfiedResolutionException` for `@CtsEm2Qualifier`. | [TOMEE-4661](https://issues.apache.org/jira/browse/TOMEE-4661) |
