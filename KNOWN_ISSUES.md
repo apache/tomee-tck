@@ -26,12 +26,12 @@ listed have none.
 | `authentication` | 1 method | `ServletProfileSPITest#CheckMsgInfoKey` requires Jakarta Authorization, which the Web Profile does not mandate (TCK challenge) | [TOMEE-4745](https://issues.apache.org/jira/browse/TOMEE-4745), [authentication#219](https://github.com/jakartaee/authentication/issues/219) |
 | `cdi` | 79 entries | OpenWebBeans 4.1 has no build-compatible extensions (`BuildServices`), which the method invoker tests also use; some observer, specialization and interceptor cases | [TOMEE-4744](https://issues.apache.org/jira/browse/TOMEE-4744) |
 | `cdi-ee` | 104 entries | as `cdi` | [TOMEE-4744](https://issues.apache.org/jira/browse/TOMEE-4744) |
-| `faces` | 11 entries | `faces-config.xml` with an https XSI `schemaLocation` is rejected | [TOMEE-4644](https://issues.apache.org/jira/browse/TOMEE-4644) |
-| | | Faces CDI implicit-object maps are not empty under OpenWebBeans | [TOMEE-4645](https://issues.apache.org/jira/browse/TOMEE-4645) |
-| | | `<f:validateWholeBean>` emits no cross-field message | [TOMEE-4646](https://issues.apache.org/jira/browse/TOMEE-4646) |
-| | | CDI method-validation message missing from the page | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647) |
+| `faces` | 11 entries | `faces-config.xml` with an https XSI `schemaLocation` is rejected (TomEE; fix in apache/tomee#3249) | [TOMEE-4644](https://issues.apache.org/jira/browse/TOMEE-4644) |
+| | | OWB client proxies of interfaces do not forward `toString()`, so the implicit-object maps print the proxy (OpenWebBeans; fix in apache/openwebbeans#145) | [TOMEE-4645](https://issues.apache.org/jira/browse/TOMEE-4645), [OWB-1475](https://issues.apache.org/jira/browse/OWB-1475) |
+| | | `<f:validateWholeBean>`: Mojarra matches inputs with `equals()` on the CDI proxy, which OWB forwards to the instance, so nothing is validated (Mojarra) | [TOMEE-4646](https://issues.apache.org/jira/browse/TOMEE-4646) |
+| | | `MethodValidationIT` expects Hibernate Validator's `ConstraintViolationException` message text (TCK, challenge needed) | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647) |
 | | | `Issue2162IT`: ajax script count differs under Chrome (passes under HtmlUnit) | — |
-| `jsonb` | 2 methods | Johnzon 2.1.0: no CDI injection into `JsonbDeserializer`; `@JsonbDateFormat` ignored on a `@JsonbCreator` parameter with `@JsonbTypeInfo` | — |
+| `jsonb` | 2 methods | TCK 3.0.0 bugs, fixed by accepted challenges in TCK 3.0.3 ([jsonb-api#344](https://github.com/jakartaee/jsonb-api/issues/344), [#347](https://github.com/jakartaee/jsonb-api/issues/347)); remove with the move to TCK 3.0.4 | [TOMEE-4768](https://issues.apache.org/jira/browse/TOMEE-4768) |
 | `rest` | 1 method | a path matching only the superclass `@Path` answers 405 instead of 404 | [TOMEE-4741](https://issues.apache.org/jira/browse/TOMEE-4741) |
 | `security` | 2 classes | OpenID default modules fail token validation | [TOMEE-4660](https://issues.apache.org/jira/browse/TOMEE-4660) |
 | `websocket` | 3 methods | the client container always advertises `permessage-deflate` | [TOMEE-4656](https://issues.apache.org/jira/browse/TOMEE-4656) |

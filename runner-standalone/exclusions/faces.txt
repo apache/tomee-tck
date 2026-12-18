@@ -3,7 +3,8 @@
 # commandLink, protectedViews), and faces-signaturetest on TomEE Plume's
 # Mojarra, Java 21. With this file applied the suite runs 298 tests, 0
 # failures, 0 errors, 17 skipped. The 10 classes excluded below split into
-# one TomEE product gap and four Mojarra/TomEE integration behaviors;
+# one TomEE gap, one OpenWebBeans bug, one Mojarra bug, one TCK portability
+# problem and one Chrome-only Mojarra behavior;
 # old-tck-selenium runs unmodified and needs no exclusions:
 #   - faces-config xsi:schemaLocation on the nonstandard https XSI namespace:
 #     1 class (Spec1760IT) whose faces-config carries child elements.
@@ -22,7 +23,7 @@
 # this file to every TCK module through the invoker as
 # -Dsurefire.excludesFile/-Dfailsafe.excludesFile.
 
-# --- TomEE product gap: strict faces-config parsing ---
+# --- TomEE product gap: strict faces-config parsing (TOMEE-4644) ---
 # TomEE's ReadDescriptors.readFacesConfig (sxc/JAXB) rejects the unexpected
 # {https://www.w3.org/2001/XMLSchema-instance}schemaLocation attribute the
 # Faces 4.1 descriptors declare on the nonstandard https XSI namespace, so the
@@ -34,11 +35,11 @@
 **/org/eclipse/ee4j/tck/faces/faces41/headAndBodyRenderer/Spec1760IT.java
 
 # --- Faces CDI implicit-object injection ---
-# @Inject with a Faces CDI qualifier (@RequestCookieMap / @SessionMap /
-# @ViewMap) produces a Map that renders as a non-empty string where the TCK
-# asserts the rendered page contains "{}"; Mojarra's implicit-object CDI
-# producers do not resolve to the empty map the test expects under TomEE's
-# OpenWebBeans.
+# TOMEE-4645 / OWB-1475. The beans render map.toString() of an injected
+# @RequestCookieMap / @SessionMap / @ViewMap Map. Mojarra registers these as
+# normal-scoped beans with bean class Map; OWB's proxy for an interface does
+# not forward toString(), so the page shows the proxy identity instead of
+# "{}". Fix in OpenWebBeans (apache/openwebbeans#145).
 **/ee/jakarta/tck/faces/test/javaee8/cdi/Issue3729IT.java
 **/ee/jakarta/tck/faces/test/javaee8/cdi/Issue3730IT.java
 **/ee/jakarta/tck/faces/test/javaee8/cdi/Issue3731IT.java
@@ -46,18 +47,20 @@
 **/ee/jakarta/tck/faces/test/javaee8/cdi/Spec1582ViewMap2IT.java
 
 # --- Faces whole-bean / cross-field validation ---
-# <f:validateWholeBean> copies the bean and cross-validates two fields
-# (matching passwords). TomEE does not emit the expected "Password fields must
-# match" validation message, so multiFieldValidation/Spec1IT's assertion fails
-# and validateWholeBean/Issue4083IT errors reading the missing message element.
+# TOMEE-4646, Mojarra bug. WholeBeanValidator (4.1.21, line 235) picks the
+# inputs with valueReference.getBase().equals(base). Both are the same CDI
+# client proxy; OWB forwards equals() to the instance, so it is false, no
+# input is collected and the class-level constraint never runs (no "Password
+# fields must match"). Weld proxies implement equals(); MyFaces compares by
+# identity first.
 **/ee/jakarta/tck/faces/test/javaee7/multiFieldValidation/Spec1IT.java#testSimpleValidFieldsInvalidBean
 **/ee/jakarta/tck/faces/test/javaee8/validateWholeBean/Issue4083IT.java
 
 # --- CDI method-level bean validation ---
-# A @FooConstraint method-validation constraint on a managed-bean method does
-# not surface its violation message on the rendered page under TomEE's
-# BVal/OpenWebBeans method-validation integration (the GlassFish reference
-# runtime uses Hibernate Validator/Weld).
+# TOMEE-4647, TCK portability problem. Method validation works: BVal throws
+# ConstraintViolationException("sayHello.arg0: my message"). The tests also
+# assert "FooConstraint", which only Hibernate Validator's exception message
+# contains; Bean Validation does not define that text. Needs a TCK challenge.
 **/ee/jakarta/tck/faces/test/javaee7/cdimethodvalidation/cdimethodvalidation/MethodValidationIT.java#testCorrectUsage2
 **/ee/jakarta/tck/faces/test/javaee7/cdimethodvalidation/cdimethodvalidation/MethodValidationIT.java#testIncorrectUsage
 
