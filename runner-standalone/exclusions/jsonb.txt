@@ -1,16 +1,11 @@
-# Jakarta JSON Binding 3.0 TCK (jakarta.json.bind-tck 3.0.0) against Apache
-# Johnzon (the version bundled in the TomEE distribution), Java 21:
-# 295 tests, 2 non-passing (the two TCK bugs below), 5 skipped
-# (the skips are the TCK's own @Disabled tests). The runner sets
-# johnzon.use-bigdecimal-stringadapter=false and
+# Jakarta JSON Binding 3.0 TCK (jakarta.json.bind-tck 3.0.4) against Apache
+# Johnzon (the version bundled in the TomEE distribution), Java 21. No
+# exclusions. The runner sets johnzon.use-bigdecimal-stringadapter=false and
 # johnzon.use-biginteger-stringadapter=false so BigDecimal/BigInteger
 # serialize as JSON numbers per spec §3.4.1 instead of Johnzon's
 # precision-preserving string default, which the mapping tests require.
 #
-# Both exclusions are TCK 3.0.0 bugs with accepted challenges, fixed in TCK
-# 3.0.3 (TOMEE-4768); drop them with the move to TCK 3.0.4.
-# jsonb-api#344: the CDI deserializer assumes a different parser position.
-**/ee/jakarta/tck/json/bind/cdi/customizedmapping/serializers/SerializersCustomizationCDITest.java#testCDISupport
-# jsonb-api#347: the asserted @JsonbCreator/@JsonbDateFormat behaviour is
-# ambiguous in the spec; the test is disabled in 3.0.3.
-**/ee/jakarta/tck/json/bind/defaultmapping/polymorphictypes/AnnotationTypeInfoTest.java#testCreatorDeserialization
+# TCK 3.0.0 failed two tests that were TCK bugs (TOMEE-4768), resolved by
+# accepted challenges in TCK 3.0.3: jsonb-api#344
+# (SerializersCustomizationCDITest#testCDISupport) and jsonb-api#347
+# (AnnotationTypeInfoTest#testCreatorDeserialization, now @Disabled).

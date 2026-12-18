@@ -24,10 +24,12 @@
   </description>
 
   <properties>
-    <!-- 1.0.1 is the current service release required for certification; it
-         adds the RELATIONAL jakarta.tck.database.type gate and the enum-sort
-         rewrite (NaturalNumber @Enumerated(STRING) + numTypeOrdinal). -->
-    <data.tck.version>1.0.1</data.tck.version>
+    <!-- 1.0.2 is the current service release required for certification.
+         1.0.1 added the RELATIONAL jakarta.tck.database.type gate and the
+         enum-sort rewrite (NaturalNumber @Enumerated(STRING) +
+         numTypeOrdinal); 1.0.2 deploys the whole EntityTests package
+         (jakartaee/data#979). -->
+    <data.tck.version>1.0.2</data.tck.version>
     <!-- Reviewed known-gap exclusions; point at exclusions/none.txt for a
          full baseline run. -->
     <tck.exclusions.file>${project.basedir}/../exclusions/data.txt</tck.exclusions.file>
@@ -65,7 +67,7 @@
     <dependency>
       <groupId>jakarta.data</groupId>
       <artifactId>jakarta.data-api</artifactId>
-      <version>1.0.1</version>
+      <version>1.0.2</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -179,7 +181,7 @@
           <systemPropertyVariables>
             <jakarta.tck.profile>core</jakarta.tck.profile>
             <jakarta.tck.skip.deployment>false</jakarta.tck.skip.deployment>
-            <!-- Data 1.0.1 gates its keyword-support assertions on the
+            <!-- Data 1.0.1+ gates its keyword-support assertions on the
                  database type; RELATIONAL matches the Derby-backed default
                  persistence unit. The in-container EntityTests read this from
                  the container JVM (set via arquillian.xml catalina_opts); it

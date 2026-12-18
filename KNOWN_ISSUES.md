@@ -31,7 +31,6 @@ listed have none.
 | | | `<f:validateWholeBean>`: Mojarra matches inputs with `equals()` on the CDI proxy, which OWB forwards to the instance, so nothing is validated (Mojarra) | [TOMEE-4646](https://issues.apache.org/jira/browse/TOMEE-4646) |
 | | | `MethodValidationIT` expects Hibernate Validator's `ConstraintViolationException` message text (TCK, challenge needed) | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647) |
 | | | `Issue2162IT`: ajax script count differs under Chrome (passes under HtmlUnit) | — |
-| `jsonb` | 2 methods | TCK 3.0.0 bugs, fixed by accepted challenges in TCK 3.0.3 ([jsonb-api#344](https://github.com/jakartaee/jsonb-api/issues/344), [#347](https://github.com/jakartaee/jsonb-api/issues/347)); remove with the move to TCK 3.0.4 | [TOMEE-4768](https://issues.apache.org/jira/browse/TOMEE-4768) |
 | `rest` | 1 method | a path matching only the superclass `@Path` answers 405 instead of 404 | [TOMEE-4741](https://issues.apache.org/jira/browse/TOMEE-4741) |
 | `security` | 2 classes | OpenID default modules fail token validation | [TOMEE-4660](https://issues.apache.org/jira/browse/TOMEE-4660) |
 | `websocket` | 3 methods | the client container always advertises `permessage-deflate` | [TOMEE-4656](https://issues.apache.org/jira/browse/TOMEE-4656) |

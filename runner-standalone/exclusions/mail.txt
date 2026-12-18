@@ -1,4 +1,4 @@
-# Reviewed known-gap exclusions for the Jakarta Mail 2.1 TCK (2.1.1, JavaTest
+# Reviewed known-gap exclusions for the Jakarta Mail 2.1 TCK (2.1.2, JavaTest
 # API suite) run against the Apache Geronimo Mail jars TomEE bundles
 # (geronimo-mail_2.1_spec + geronimo-mail_2.1_provider). Lines use the JavaTest
 # jtx format (test/dir/testlist.html#testid) and are appended to the TCK's own

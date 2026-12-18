@@ -1,4 +1,4 @@
-# Jakarta Data 1.0 TCK (jakarta.data:jakarta.data-tck:1.0.1, web+persistence
+# Jakarta Data 1.0 TCK (jakarta.data:jakarta.data-tck:1.0.2, web+persistence
 # groups) on the TomEE Plume snapshot, Java 21, 2026-12-04: 99 tests, 0
 # failures, 0 errors, signature test included — no exclusions. The 36
 # standalone.entity.EntityTests methods excluded before (cursored
@@ -15,10 +15,11 @@
 # on embedded Derby (engine jar staged into tomee-overlay/lib). Removing any
 # of these fails whole deployments or nulls every repository injection.
 #
-# Data 1.0.1 is the certification service release; it adds the RELATIONAL
+# Data 1.0.2 is the certification service release. 1.0.1 added the RELATIONAL
 # jakarta.tck.database.type gate (passed to the container JVM) and rewrites
 # the enum-sort entity (NaturalNumber @Enumerated(STRING) + numTypeOrdinal,
-# findByIdBetween...OrderByNumTypeOrdinalAsc).
+# findByIdBetween...OrderByNumTypeOrdinalAsc); 1.0.2 deploys the whole
+# EntityTests package (jakartaee/data#979).
 #
 # Format: maven-surefire excludesFile patterns, applied through
 # -Dtck.exclusions.file (see runner-standalone/README.md).

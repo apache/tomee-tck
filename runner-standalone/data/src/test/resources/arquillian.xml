@@ -26,7 +26,7 @@
       <property name="simpleLog">true</property>
       <!-- The Data TCK relies on auto-detected JUnit extensions inside the
            container and extracts the JDK image for its signature test. -->
-      <!-- jakarta.tck.database.type gates Data 1.0.1's keyword-support
+      <!-- jakarta.tck.database.type gates Data 1.0.1+'s keyword-support
            assertions; EntityTests runs in-container and reads it from the
            container JVM. RELATIONAL matches the embedded-Derby default
            persistence unit. -->

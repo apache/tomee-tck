@@ -29,7 +29,7 @@
   <properties>
     <!-- Provider-level TCK: no TomEE container or Derby lifecycle. -->
     <tck.standalone.container.skip>true</tck.standalone.container.skip>
-    <jsonb.tck.version>3.0.0</jsonb.tck.version>
+    <jsonb.tck.version>3.0.4</jsonb.tck.version>
     <!-- Reviewed known-gap exclusions; point at exclusions/none.txt for a
          full baseline run. -->
     <tck.exclusions.file>${project.basedir}/../exclusions/jsonb.txt</tck.exclusions.file>
