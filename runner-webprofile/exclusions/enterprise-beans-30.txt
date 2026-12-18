@@ -1,18 +1,11 @@
 # The EJB Lite JSP vehicle classes are re-enabled: they only failed because
 # ejblitejsp_vehicle.jsp imports jakarta.tags.core, which TOMEE-4651 registers.
 
-# OpenWebBeans rejects the Faces/CDI variants because their interceptor
-# hierarchies contain final lifecycle or business-interceptor methods. The
-# servlet variants of these EJB tests remain enabled.
-**/interceptor/singleton/lifecycle/annotated/JsfClientEjblitejsfTest.java
-**/singleton/concurrency/bean/JsfClientEjblitejsfTest.java
-**/singleton/lifecycle/interceptor/JsfClientEjblitejsfTest.java
-# Java 21, 2026-12-02 (main-tck-pipeline #17): two more Faces vehicles fail to
-# deploy the same way ("couldn't start owb context"); their servlet and JSP
-# variants pass. Tracked in
-# https://issues.apache.org/jira/browse/TOMEE-4750
-**/interceptor/singleton/lifecycle/descriptor/JsfClientEjblitejsfTest.java
-**/singleton/concurrency/container/annotated/JsfClientEjblitejsfTest.java
+# The Faces vehicles of the singleton interceptor, lifecycle and concurrency
+# classes are re-enabled: they failed to deploy ("couldn't start owb context")
+# because OpenWebBeans refused to proxy interceptor hierarchies with final
+# methods. OWB-1474 (apache/openwebbeans#144) fixes it; all five classes pass
+# in main-tck-pipeline #22 (Java 21, 2026-12-17). TOMEE-4750.
 
 # The naming/context close tests are re-enabled: the Platform run sets
 # jndiExceptionOnFailedWrite="false" in its conf/context.xml until TomEE ships
@@ -28,11 +21,7 @@
 # that failed with DuplicateDeploymentIdException after a failed deployment are
 # re-enabled: TOMEE-4655 destroys a failed application so its ids are released.
 
-# Java 21, 2026-12-02 (main-tck-pipeline #17): the bean- and container-managed
-# transaction classes (tx/**) pass except postConstructTransaction of the
-# bean-managed singleton in the servlet, filtered-servlet and JSF vehicles (the
-# JSP vehicle passes). Tracked in
-# https://issues.apache.org/jira/browse/TOMEE-4653
-**/tx/bm/singleton/rw/ClientEjbliteservletTest.java#postConstructTransaction
-**/tx/bm/singleton/rw/ClientEjbliteservlet2Test.java#postConstructTransaction
-**/tx/bm/singleton/rw/JsfClientEjblitejsfTest.java#postConstructTransaction
+# postConstructTransaction of the bean-managed singleton (tx/bm/singleton/rw)
+# is re-enabled in all vehicles: TOMEE-4653 (apache/tomee#3237) hands the TCK
+# entities to EclipseLink's weaver, so the singleton's @PostConstruct no longer
+# fails with EclipseLink-7197. Passes in main-tck-pipeline #22.

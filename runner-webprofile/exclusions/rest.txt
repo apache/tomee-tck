@@ -1,15 +1,13 @@
 # Java 21, 2026-07-14: TomEE's CXF client has no writer for scalar JSON-P
-# JsonString/JsonNumber entities. This is the default JSON provider gap tracked
-# with the REST TCK work in TOMEE-4436:
-# https://issues.apache.org/jira/browse/TOMEE-4436
+# JsonString/JsonNumber entities, a limitation of CXF's JsrJsonpProvider.
+# Tracked in https://issues.apache.org/jira/browse/TOMEE-4742
 **/jaxrs21/platform/providers/jsonp/JAXRSClientIT.java#serverJsonNumberArgumentTest
 **/jaxrs21/platform/providers/jsonp/JAXRSClientIT.java#serverJsonStringArgumentTest
 
 # Java 21, 2026-07-14: TomEE omits CXF's JAX-RS Bean Validation interceptors
 # when CDI is active, so invalid parameters and return values are not
-# validated. The two mapper classes contain only affected tests. Tracked under
-# the TomEE REST TCK umbrella:
-# https://issues.apache.org/jira/browse/TOMEE-4166
+# validated. The two mapper classes contain only affected tests. Tracked in
+# https://issues.apache.org/jira/browse/TOMEE-4742 (fix: apache/tomee#3234)
 **/platform/beanvalidation/annotation/JAXRSClientIT.java#constraintDefinitionExceptionThrownTest
 **/platform/beanvalidation/annotation/JAXRSClientIT.java#validateExecutableIsInvalidForBeingShortTest
 **/platform/beanvalidation/annotation/JAXRSClientIT.java#returnIsInvalidForBeingOneCharLongTest
@@ -25,13 +23,12 @@
 
 # Java 21, 2026-07-14: @Context ServletConfig is null when the resource is
 # served through OpenEJBRestServlet. Other servlet-context assertions in this
-# class pass. Tracked under the TomEE REST TCK umbrella:
-# https://issues.apache.org/jira/browse/TOMEE-4166
+# class pass. Tracked in https://issues.apache.org/jira/browse/TOMEE-4742
+# (fix: apache/tomee#3234)
 **/platform/environment/servlet/JAXRSClientIT.java#checkServletExtensionTest
 
 # Java 21, 2026-07-14: TomEE passes the CDI-managed Application singleton to
 # CXF as a resource class; CXF rejects it because it has no public constructor,
-# and the REST application never starts. Tracked under the TomEE REST TCK
-# umbrella:
-# https://issues.apache.org/jira/browse/TOMEE-4166
+# and the REST application never starts. Tracked in
+# https://issues.apache.org/jira/browse/TOMEE-4742 (fix: apache/tomee#3234)
 **/platform/managedbean299/JAXRSClientIT.java

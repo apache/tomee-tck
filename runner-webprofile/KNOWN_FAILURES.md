@@ -16,27 +16,36 @@ legacy JSTL TLD URIs, with the Jakarta Tags 3.0 API and GlassFish
 implementation. Since TOMEE-4651 TomEE registers the `jakarta.tags.*` TLD
 URIs, so the Tags partition and the EJB Lite JSP vehicles run.
 
-## Results of main-tck-pipeline #17
+## Results of main-tck-pipeline #22
 
-TomEE 11.0.0-SNAPSHOT (`main`, Plume), Java 21, 2026-12-02, no exclusions:
-**9,969 of 10,096 tests pass (98.7%)**, 1,098 of 1,132 classes fully.
+TomEE 11.0.0-SNAPSHOT (`main` at apache/tomee@d7bc955cb0, Plume), Java 21,
+2026-12-17, no exclusions: **10,073 of 10,113 tests pass (99.6%)**, 1,120 of
+1,132 classes fully. #17 (2026-12-02) passed 9,969 of 10,096 tests.
 
 | Partition | Tests passed | Classes fully passing |
 |---|---|---|
 | `jdbc` | 2,462 / 2,462 | 152 / 152 |
-| `enterprise-beans-30` | 1,725 / 1,745 | 270 / 282 |
+| `enterprise-beans-30` | 1,756 / 1,760 | 278 / 282 |
 | `enterprise-beans-32` | 456 / 456 | 72 / 72 |
 | `expression-language` | 717 / 717 | 72 / 72 |
 | `json-binding` | 8 / 10 | 4 / 6 |
 | `json-processing` | 38 / 38 | 4 / 4 |
 | `pages` | 18 / 18 | 2 / 2 |
-| `persistence-servlet` | 0 / 1 | 0 / 1 |
-| `persistence-javatest` | 3,809 / 3,811 | 448 / 450 |
+| `persistence-servlet` | 3 / 3 | 1 / 1 |
+| `persistence-javatest` | 3,811 / 3,811 | 450 / 450 |
 | `rest` | 95 / 129 | 12 / 18 |
-| `tags` | 482 / 541 | 42 / 50 |
-| `transactions` | 147 / 154 | 15 / 16 |
+| `tags` | 541 / 541 | 50 / 50 |
+| `transactions` | 154 / 154 | 16 / 16 |
 | `websocket-platform` | 12 / 12 | 5 / 5 |
-| `signature` | 0 / 2 | 0 / 2 |
+| `signature` | 2 / 2 | 2 / 2 |
+
+The 4 `enterprise-beans-30` failures are the `naming/context` `close` tests,
+which #22 ran before the Platform run set `jndiExceptionOnFailedWrite="false"`
+(see below). Since #17 the following passed for the first time: the five
+singleton Faces vehicle classes (OWB-1474, TOMEE-4750), `postConstructTransaction`
+of `tx/bm/singleton/rw` (TOMEE-4653), `ServletEMLookupTest` (TOMEE-4661), the
+JSF vehicle of `jta/ee/transactional` (TOMEE-4740) and the whole `tags`
+partition.
 
 All 59 `tags` failures of #17 were harness work. The 57 SQL tests (Derby
 "Table/View 'JSTL_TAB1' does not exist") need the JSTL tables, which the Tags
@@ -59,12 +68,8 @@ setting is temporary: remove it once TomEE ships a Tomcat release with the fix.
 
 | Partition | Failing | Cause | Tracking |
 |---|---|---|---|
-| `enterprise-beans-30` | 5 Faces vehicle classes (`interceptor/singleton/lifecycle/{annotated,descriptor}`, `singleton/concurrency/{bean,container/annotated}`, `singleton/lifecycle/interceptor`) | Deployment fails ("couldn't start owb context"): OpenWebBeans refuses to proxy interceptor hierarchies with final lifecycle or business-interceptor methods. The servlet and JSP variants pass. | [TOMEE-4750](https://issues.apache.org/jira/browse/TOMEE-4750) |
-| `enterprise-beans-30` | `tx/bm/singleton/rw` `postConstructTransaction` in the servlet, filtered-servlet and JSF vehicles (3 tests) | A transaction started by the bean-managed singleton's `@PostConstruct` is not handled as required. The other 24 `tx/**` classes (164 tests) now pass. | [TOMEE-4653](https://issues.apache.org/jira/browse/TOMEE-4653) |
 | `json-binding` | `SerializersCustomizationCDI{Jsp,Servlet}Test#testCDISupport` | TCK bug: `AnimalListDeserializerInjected` assumes a parser position the JSON-B TCK challenge [jsonb-api#344](https://github.com/jakartaee/jsonb-api/issues/344) ruled out ([jsonb-api#413](https://github.com/jakartaee/jsonb-api/pull/413)); Platform TCK 11.0.3 does not carry the fix. | [platform-tck#2757](https://github.com/jakartaee/platform-tck/pull/2757) |
-| `persistence-servlet` | `ServletEMLookupTest` | TomEE does not register the Jakarta Persistence 3.2 CDI beans for `persistence.xml` units; deployment fails with `UnsatisfiedResolutionException` for `@CtsEm2Qualifier`. | [TOMEE-4661](https://issues.apache.org/jira/browse/TOMEE-4661) |
-| `rest` | 34 tests: `jaxrs21/platform/providers/jsonp` (2), `platform/beanvalidation/*` (24), `platform/environment/servlet#checkServletExtensionTest` (1), `platform/managedbean299` (7) | No CXF client writer for scalar JSON-P entities; no JAX-RS Bean Validation interceptors when CDI is active; `@Context ServletConfig` is `null` through `OpenEJBRestServlet`; the CDI-managed `Application` is handed to CXF as a resource class. | [TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742) |
-| `transactions` | 7 methods of `jta/ee/transactional/ClientEjblitejsfTest` | The JSF vehicle answers HTTP 500. The JSP, servlet and filtered-servlet vehicles now pass. | [TOMEE-4740](https://issues.apache.org/jira/browse/TOMEE-4740) |
+| `rest` | 34 tests: `jaxrs21/platform/providers/jsonp` (2), `platform/beanvalidation/*` (24), `platform/environment/servlet#checkServletExtensionTest` (1), `platform/managedbean299` (7) | No CXF client writer for scalar JSON-P entities (CXF `JsrJsonpProvider`); no JAX-RS Bean Validation interceptors when CDI is active; `@Context ServletConfig` is `null` through `OpenEJBRestServlet`; the CDI-managed `Application` is handed to CXF as a resource class. apache/tomee#3234 fixes all but the 2 JSON-P tests. | [TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742) |
 | `signature` | `ClientSignature{Jsp,Servlet}Test`, webprofile only | MyFaces 4.1.4 `UIComponent.getRenderer` differs from the Faces 4.1 signature. The webprofile run ignores the Jakarta Batch and Messaging packages its `jakartaee-api` jar carries; plume and plus declare them (`javaee.level=web jms batch`) and pass. | [TOMEE-4739](https://issues.apache.org/jira/browse/TOMEE-4739) |
 
 All open TomEE gaps are collected under

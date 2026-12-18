@@ -1,9 +1,8 @@
-# Java 21, 2026-12-02 (main-tck-pipeline #17): only the JSF vehicle of the
-# CDI @Transactional tests still fails; 7 of its methods get HTTP 500 from
-# faces/ejblitejsf_vehicle.xhtml. The JSP, servlet and filtered-servlet
-# vehicles pass since TOMEE-4652. Tracked in
-# https://issues.apache.org/jira/browse/TOMEE-4740
-**/transactional/ClientEjblitejsfTest.java
+# The JSF vehicle of the CDI @Transactional tests (ClientEjblitejsfTest) is
+# re-enabled: TOMEE-4740 (apache/tomee#3236) keeps the bean-managed transaction
+# the Arquillian managed bean leaves open, instead of failing its release. All
+# 7 methods pass in main-tck-pipeline #22 (Java 21, 2026-12-17). The JSP,
+# servlet and filtered-servlet vehicles pass since TOMEE-4652.
 
 # The rollback, setRollbackOnly and timeout UserTransaction classes (JSP and
 # servlet vehicles) are re-enabled: the request-thread transaction leak behind

@@ -19,7 +19,7 @@ Detail lives next to each runner:
 
 | Suite | Baseline result | Excluded | Root cause |
 |---|---|---|---|
-| Platform catalog (Plume) | CI runs it without exclusions; #17 (2026-12-02): 9,969 / 10,096 tests pass (98.7%) | reviewed lists per partition, for local runs | see [KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md) |
+| Platform catalog (Plume) | CI runs it without exclusions; #22 (2026-12-17): 10,073 / 10,113 tests pass (99.6%) | reviewed lists per partition, for local runs | see [KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md) |
 | annotations | passes | — | — |
 | di | 50/50 pass | — | — |
 | concurrency | 197 tests, 0 F + 0 E (14 TCK skips), signature passes | — | — |
@@ -115,11 +115,10 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
    runner drives the reactor's modern Arquillian app modules plus the signature
    test; the reactor's `old-tck` module (legacy JavaTest suite,
    `com.sun.ts.tests.securityapi`) is run by the separate `security-old` runner.
-6. **Persistence integration** — the Jakarta
-   Persistence 3.2 CDI qualifier beans (`EntityManagerFactory`/
-   `EntityManager` etc. from `persistence.xml`) are not registered
-   (`ServletEMLookupTest`, TOMEE-4661). Affects Plume and webprofile alike.
-   (Undeploy calling `close()` on an already-closed `EntityManagerFactory`
+6. **Persistence integration** — fixed by TOMEE-4661: TomEE registers the
+   Jakarta Persistence 3.2 CDI qualifier beans (`EntityManagerFactory`/
+   `EntityManager` etc. from `persistence.xml`); `ServletEMLookupTest` passes
+   in #22 and is re-enabled. (Undeploy calling `close()` on an already-closed `EntityManagerFactory`
    is fixed by TOMEE-4650; the `entityManagerFactoryCloseExceptions`
    vehicles are re-enabled, pending a re-run.)
 7. **Jakarta Tags TLD registration** — fixed by TOMEE-4651 (TomEE registers
@@ -150,13 +149,18 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
    victims to other tests in the same areas, the three affected areas are
    excluded whole (order-stable, green default run) — 22 entries in
    [transactions.txt](runner-standalone/exclusions/transactions.txt). The
-   Platform catalog additionally shows CDI `@Transactional` interceptors
-   failing propagation, rollback-rule, and `TransactionScoped` assertions.
+   Platform CDI `@Transactional` tests pass in all vehicles in #22: the
+   servlet, JSP and filtered-servlet vehicles since TOMEE-4652, the JSF
+   vehicle since TOMEE-4740.
 9. **Enterprise Beans** — the bean/container-managed transaction classes
-   (`tx/**`) still report "The EJB started a transaction but did not complete
-   it". The timer-callback and leaked-deployment-id parts are fixed (timer
-   schedule/tx vehicles pass; TOMEE-4655 releases the ids of a failed
-   deployment) and re-enabled, pending a re-run. (`java:comp` being
+   (`tx/**`) all pass in #22: `postConstructTransaction` of the bean-managed
+   singleton only failed because the TCK entities were not woven
+   (EclipseLink-7197), fixed by TOMEE-4653. The timer-callback and
+   leaked-deployment-id parts are fixed as well (timer schedule/tx vehicles
+   pass; TOMEE-4655 releases the ids of a failed deployment). The five
+   singleton Faces vehicle classes that failed to deploy because OpenWebBeans
+   refused to proxy final interceptor methods pass with OWB-1474
+   (TOMEE-4750) and are re-enabled. (`java:comp` being
    mutable is fixed by TOMEE-4654 behind `openejb.forceReadOnlyAppNamingContext`,
    which the Platform run now sets; the `naming/context` vehicles are
    re-enabled. Their `close` tests also need `jndiExceptionOnFailedWrite="false"`
@@ -219,10 +223,12 @@ Need triage/fixes in the upstream projects TomEE ships.
    `jakarta.security.jacc.PolicyContext` key — which the Web Profile does not
    mandate. [authentication.txt](runner-standalone/exclusions/authentication.txt).
 3. **Johnzon/CXF integration** — CDI injection into `@JsonbTypeDeserializer`
-   fields, JSON-P scalar writers, Bean Validation interceptors, and CDI
-   resource-class handling in the REST stack
-   ([TOMEE-4436](https://issues.apache.org/jira/browse/TOMEE-4436),
-   [TOMEE-4166](https://issues.apache.org/jira/browse/TOMEE-4166)).
+   fields ([TOMEE-4436](https://issues.apache.org/jira/browse/TOMEE-4436)),
+   and in the REST stack JSON-P scalar writers, Bean Validation interceptors
+   and CDI resource-class handling
+   ([TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742);
+   apache/tomee#3234 fixes all but the JSON-P scalar writers, a CXF
+   `JsrJsonpProvider` limitation).
 4. **Apache Johnzon 2.1.0 (JSON Binding 3.0)** — confirmed at provider level
    by the standalone JSON-B TCK: `JsonbDeserializer` instances are not
    resolved through CDI, leaving `@Inject` fields null (the adapter and
