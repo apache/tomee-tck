@@ -29,7 +29,7 @@ listed have none.
 | `faces` | 11 entries | `faces-config.xml` with an https XSI `schemaLocation` is rejected (TomEE; fix in apache/tomee#3249) | [TOMEE-4644](https://issues.apache.org/jira/browse/TOMEE-4644) |
 | | | OWB client proxies of interfaces do not forward `toString()`, so the implicit-object maps print the proxy (OpenWebBeans; fix in apache/openwebbeans#145) | [TOMEE-4645](https://issues.apache.org/jira/browse/TOMEE-4645), [OWB-1475](https://issues.apache.org/jira/browse/OWB-1475) |
 | | | `<f:validateWholeBean>`: Mojarra matches inputs with `equals()` on the CDI proxy, which OWB forwards to the instance, so nothing is validated (Mojarra) | [TOMEE-4646](https://issues.apache.org/jira/browse/TOMEE-4646) |
-| | | `MethodValidationIT` expects Hibernate Validator's `ConstraintViolationException` message text (TCK, challenge needed) | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647) |
+| | | `MethodValidationIT` expects Hibernate Validator's `ConstraintViolationException` message text (TCK challenge) | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647), [faces#2302](https://github.com/jakartaee/faces/issues/2302) |
 | | | `Issue2162IT`: ajax script count differs under Chrome (passes under HtmlUnit) | — |
 | `rest` | 1 method | a path matching only the superclass `@Path` answers 405 instead of 404 | [TOMEE-4741](https://issues.apache.org/jira/browse/TOMEE-4741) |
 | `security` | 2 classes | OpenID default modules fail token validation | [TOMEE-4660](https://issues.apache.org/jira/browse/TOMEE-4660) |

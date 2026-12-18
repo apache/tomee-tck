@@ -56,11 +56,13 @@
 **/ee/jakarta/tck/faces/test/javaee7/multiFieldValidation/Spec1IT.java#testSimpleValidFieldsInvalidBean
 **/ee/jakarta/tck/faces/test/javaee8/validateWholeBean/Issue4083IT.java
 
-# --- CDI method-level bean validation ---
-# TOMEE-4647, TCK portability problem. Method validation works: BVal throws
+# --- CDI method-level bean validation (TCK challenge) ---
+# TOMEE-4647, TCK challenge https://github.com/jakartaee/faces/issues/2302
+# (reproducer: https://github.com/rzo1/faces-tck-method-validation-message).
+# Method validation works: BVal throws
 # ConstraintViolationException("sayHello.arg0: my message"). The tests also
 # assert "FooConstraint", which only Hibernate Validator's exception message
-# contains; Bean Validation does not define that text. Needs a TCK challenge.
+# contains; Bean Validation does not define that text.
 **/ee/jakarta/tck/faces/test/javaee7/cdimethodvalidation/cdimethodvalidation/MethodValidationIT.java#testCorrectUsage2
 **/ee/jakarta/tck/faces/test/javaee7/cdimethodvalidation/cdimethodvalidation/MethodValidationIT.java#testIncorrectUsage
 
