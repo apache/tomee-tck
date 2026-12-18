@@ -171,7 +171,8 @@ Fixes belong in Apache TomEE (or Tomcat); each removes exclusion entries.
     does not declare them. The signature check ignores these packages for
     webprofile and microprofile (TOMEE-4739); plume and plus declare both
     (`javaee.level=web jms batch`) and pass. MyFaces 4.1.4's
-    `UIComponent.getRenderer` signature still fails the webprofile run.
+    `UIComponent.getRenderer` signature still fails the webprofile run; fixed
+    upstream by [MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788) / [myfaces#1161](https://github.com/apache/myfaces/pull/1161) for MyFaces 4.1.5.
 11. **WebSocket 2.2 extension advertising (Tomcat)** — the server-side
     configurator reports the extensions the client requested and negotiated.
     TomEE's client-side WebSocket container (Tomcat's `tomcat-websocket`)
@@ -226,9 +227,10 @@ Need triage/fixes in the upstream projects TomEE ships.
    fields ([TOMEE-4436](https://issues.apache.org/jira/browse/TOMEE-4436)),
    and in the REST stack JSON-P scalar writers, Bean Validation interceptors
    and CDI resource-class handling
-   ([TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742);
-   apache/tomee#3234 fixes all but the JSON-P scalar writers, a CXF
-   `JsrJsonpProvider` limitation).
+   ([TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742), fixed by
+   apache/tomee#3234 except the JSON-P scalar writers: CXF's
+   `JsrJsonpProvider` limitation is fixed upstream by
+   [CXF-9293](https://issues.apache.org/jira/browse/CXF-9293) / [cxf#3833](https://github.com/apache/cxf/pull/3833) for CXF 4.2.6).
 4. **Apache Johnzon 2.1.0 (JSON Binding 3.0)** — confirmed at provider level
    by the standalone JSON-B TCK: `JsonbDeserializer` instances are not
    resolved through CDI, leaving `@Inject` fields null (the adapter and

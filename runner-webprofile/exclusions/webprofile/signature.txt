@@ -2,5 +2,8 @@
 # (run-platform-suite.sh), the only difference left is
 # MyFaces 4.1.4 declaring UIComponent.getRenderer with a signature that differs
 # from Faces 4.1. Both vehicle wrappers execute the same Web Profile check.
+# Fixed upstream by https://issues.apache.org/jira/browse/MYFACES-4788
+# (https://github.com/apache/myfaces/pull/1161), fix version MyFaces 4.1.5 (unreleased).
+# Remove these entries once TomEE upgrades.
 **/ClientSignatureJspTest.java
 **/ClientSignatureServletTest.java
