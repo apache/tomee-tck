@@ -6,8 +6,9 @@
 # one TomEE gap, one OpenWebBeans bug, one Mojarra bug, one TCK portability
 # problem and one Chrome-only Mojarra behavior;
 # old-tck-selenium runs unmodified and needs no exclusions:
-#   - faces-config xsi:schemaLocation on the nonstandard https XSI namespace:
-#     1 class (Spec1760IT) whose faces-config carries child elements.
+#   - faces-config xsi:schemaLocation on the nonstandard https XSI namespace
+#     (TCK, challenged): 1 class (Spec1760IT) whose faces-config carries child
+#     elements.
 #   - Faces CDI implicit-object injection (@Inject @RequestCookieMap /
 #     @SessionMap / @ViewMap Map): 5 classes.
 #   - Faces whole-bean / cross-field validation (<f:validateWholeBean>): 2
@@ -23,7 +24,10 @@
 # this file to every TCK module through the invoker as
 # -Dsurefire.excludesFile/-Dfailsafe.excludesFile.
 
-# --- TomEE product gap: strict faces-config parsing (TOMEE-4644) ---
+# --- TCK: faces-config on the https XSI namespace (TOMEE-4644) ---
+# Challenged: https://github.com/jakartaee/faces/issues/2303 - the descriptors
+# bind xsi to https://www.w3.org/2001/XMLSchema-instance instead of the XML
+# Schema instance namespace, so they do not conform to web-facesconfig_4_0.xsd.
 # TomEE's ReadDescriptors.readFacesConfig (sxc/JAXB) rejects the unexpected
 # {https://www.w3.org/2001/XMLSchema-instance}schemaLocation attribute the
 # Faces 4.1 descriptors declare on the nonstandard https XSI namespace, so the
