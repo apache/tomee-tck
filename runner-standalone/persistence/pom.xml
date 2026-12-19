@@ -53,6 +53,8 @@
     <persistence.provider.class>org.eclipse.persistence.jpa.PersistenceProvider</persistence.provider.class>
     <persistence.provider.properties>eclipselink.logging.level=OFF</persistence.provider.properties>
     <persistence.provider.argLine></persistence.provider.argLine>
+    <!-- One JVM runs every test class -->
+    <persistence.heap>2g</persistence.heap>
     <tck.derby.url>jdbc:derby://localhost:${tck.derby.port}/derbyDB;create=true</tck.derby.url>
     <tck.derby.user>cts1</tck.derby.user>
     <tck.derby.password>cts1</tck.derby.password>
@@ -234,7 +236,7 @@
             <include>**/Client*.java</include>
             <include>**/*JPASigTest*.java</include>
           </includes>
-          <argLine>-Xmx2g ${persistence.provider.argLine}</argLine>
+          <argLine>-Xmx${persistence.heap} -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=${project.build.directory} ${persistence.provider.argLine}</argLine>
           <additionalClasspathElements>
             <additionalClasspathElement>${persistence.provider.classpath}</additionalClasspathElement>
             <additionalClasspathElement>${persistence.validator.classpath}</additionalClasspathElement>
@@ -302,6 +304,9 @@
         <persistence.provider.class>org.apache.openjpa.persistence.PersistenceProviderImpl</persistence.provider.class>
         <persistence.provider.properties>openjpa.jdbc.SynchronizeMappings=buildSchema:openjpa.jdbc.SyncMappingsExcludeTypes=ee.jakarta.tck.persistence.core.entityManager2.DoesNotExist:openjpa.DynamicEnhancementAgent=false:openjpa.RuntimeUnenhancedClasses=supported:openjpa.Compatibility=StrictIdentityValues=true:openjpa.SpecCompliantSchemaGeneration=true:openjpa.Sequence=time</persistence.provider.properties>
         <persistence.provider.argLine>-javaagent:@{persistence.openjpa.agent}</persistence.provider.argLine>
+        <!-- Without the enhancement agent OpenJPA subclasses the entities of every test class at runtime; across
+             the 190 classes this outgrew 2g (main-tck-suite #549, Plus, OpenJPA 4.3.0-SNAPSHOT) -->
+        <persistence.heap>4g</persistence.heap>
       </properties>
     </profile>
     <profile>
