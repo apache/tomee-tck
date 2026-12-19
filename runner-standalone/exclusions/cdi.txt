@@ -17,6 +17,7 @@
 org.jboss.cdi.tck.tests.beanContainer.BeanContainerTest#testGetContexts
 
 # --- Build-compatible extensions (jakarta.enterprise.inject.build.compatible)
+# OWB-1476 (https://issues.apache.org/jira/browse/OWB-1476).
 # OpenWebBeans 4.1 ships no jakarta.enterprise.inject.build.compatible.spi
 # BuildServices provider, so build-compatible extensions do not run.
 # Deployments that only register a build-compatible extension fail
@@ -136,7 +137,7 @@ org.jboss.cdi.tck.tests.full.inheritance.specialization.simple.SimpleBeanSpecial
 # --- Method Invokers (jakarta.enterprise.invoke). The Invoker API is a
 # CDI 4.1 build-compatible-extensions feature: the TCK builds every invoker
 # through a build-compatible extension, which OpenWebBeans 4.1 cannot run for
-# lack of a BuildServices provider (see above). Tests that build an invoker
+# lack of a BuildServices provider (see above, OWB-1476). Tests that build an invoker
 # fail their single method; deployments the TCK expects to be rejected fail
 # configuration (whole-class entries). ---
 

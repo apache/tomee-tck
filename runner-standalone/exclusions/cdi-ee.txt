@@ -5,7 +5,7 @@
 # the CDI 4.1 build-compatible-extensions feature (build-compatible extensions
 # plus the Method Invokers the TCK registers through them; no
 # jakarta.enterprise.inject.build.compatible.spi.BuildServices provider ships
-# in OpenWebBeans 4.1) - plus EE-integration issues in EJB interceptor
+# in OpenWebBeans 4.1, OWB-1476) - plus EE-integration issues in EJB interceptor
 # binding, session-context lifecycle, and conversation propagation. Needs the
 # 4 GB server heap configured in this runner's arquillian.xml.
 #
