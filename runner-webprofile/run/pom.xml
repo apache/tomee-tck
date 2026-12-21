@@ -644,6 +644,15 @@ CALL SYSCS_UTIL.SYSCS_SET_DATABASE_PROPERTY('derby.database.classpath', 'CTS1.CS
           <value>persistence-javatest</value>
         </property>
       </activation>
+      <properties>
+        <!-- Workaround for OpenJPA (TomEE Plus): with jdbc.SynchronizeMappings unset,
+             EntityManager.getProperties() holds it with a null value, and the TCK's setup
+             (PMClientBase.displayMap) fails with a NullPointerException. "false" maps to null
+             as well; SchemaAction=none gives a value without changing the TCK's schema.
+             TomEE adds openjpa.* system properties to every OpenJPA persistence unit, and
+             EclipseLink and Hibernate units ignore it. -->
+        <tck.server.opts>-Dopenjpa.jdbc.SynchronizeMappings=buildSchema(SchemaAction=none)</tck.server.opts>
+      </properties>
       <build>
         <plugins>
           <plugin>
