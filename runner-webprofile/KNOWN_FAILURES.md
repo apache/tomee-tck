@@ -56,9 +56,10 @@ and `persistence-javatest` gaps below; `rest` fails the same 4 tests.
 | 4 | `derivedid.ex1b.DIDTest`, `annotations.mapsid.persistMX1Test1` | `@MapsId` on an `@EmbeddedId` attribute writes its own column (`empPK`) instead of the join column | [OPENJPA-2485](https://issues.apache.org/jira/browse/OPENJPA-2485) |
 | 3 | `entityManagerFactory` `addNamedQuery*` (pmservlet) | `addNamedQuery` passed TomEE's `JtaQuery` wrapper to OpenJPA (`ClassCastException`) | [TOMEE-4772](https://issues.apache.org/jira/browse/TOMEE-4772), apache/tomee#3254 |
 | 2 | `annotations.tableGenerator.generatorGlobalTest` | a `@TableGenerator` declared on another, not yet loaded entity is not found | [OPENJPA-3174](https://issues.apache.org/jira/browse/OPENJPA-3174) |
-| 3 | `annotations.orderby.propertyElementCollectionBasicType` (and the undeploy that follows) | property access: the instance variable of an unloaded lazy element collection is null | [OPENJPA-3176](https://issues.apache.org/jira/browse/OPENJPA-3176) |
+| 2 | `annotations.orderby.propertyElementCollectionBasicType` | property access: the instance variable of an unloaded lazy element collection is null | [OPENJPA-3176](https://issues.apache.org/jira/browse/OPENJPA-3176) |
 | 1 | `query.language.resultContainsFetchReference` (puservlet) | a fetch join over a map-valued collection returns the root once per element while the entities are managed | [OPENJPA-3175](https://issues.apache.org/jira/browse/OPENJPA-3175) |
 | 1 | `annotations.temporal.fieldElementCollectionTemporalTest` (pmservlet) | `List<Date>` element collection returns `GregorianCalendar` proxies; not reproduced outside TomEE, to be analyzed | — |
+| 1 | not yet assigned to a cause | | |
 
 ## TCK challenges
 
