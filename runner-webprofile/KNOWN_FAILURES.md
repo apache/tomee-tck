@@ -34,9 +34,9 @@ Since #22, `enterprise-beans-30` passes with the harness setting below, and
 apache/tomee#3234 ([TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742))
 fixed 32 `rest` tests. `json-binding` counts without the challenged classes.
 
-Plus ([main-tck-pipeline #27](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/27/),
-same commit, MyFaces and OpenJPA) adds the `signature` and
-`persistence-javatest` gaps below; `rest` fails the same 4 tests.
+Plus ([main-tck-pipeline #28](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/28/),
+same commit, MyFaces and OpenJPA 4.3.0-SNAPSHOT r133d072) adds the `signature`
+and `persistence-javatest` gaps below; `rest` fails the same 4 tests.
 
 ## Open gaps
 
@@ -45,7 +45,20 @@ same commit, MyFaces and OpenJPA) adds the `signature` and
 | `rest` | `jaxrs21/platform/providers/jsonp` (2 tests) | CXF `JsrJsonpProvider` cannot write scalar JSON-P values; fixed for CXF 4.2.6 (TomEE ships 4.2.4) | [CXF-9293](https://issues.apache.org/jira/browse/CXF-9293) |
 | `rest` | `platform/beanvalidation/annotation`: `validateExecutableIsInvalidForBeingShortTest`, `validateExecutableIsNotValidatedTest` | still failing after apache/tomee#3234, to be analyzed | [TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742) |
 | `signature` | `ClientSignature{Jsp,Servlet}Test`, webprofile and plus | MyFaces 4.1.4 `UIComponent.getRenderer` signature; fixed for MyFaces 4.1.5 | [MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788), [TOMEE-4739](https://issues.apache.org/jira/browse/TOMEE-4739) |
-| `persistence-javatest` | webprofile and plus: 171 tests in 27 classes (plus #27, OpenJPA 4.3.0-SNAPSHOT; 247 classes before) | OpenJPA gaps; Plume (EclipseLink) passes all 450 classes | [TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743) |
+| `persistence-javatest` | webprofile and plus: 171 tests (plus #28), broken down below | OpenJPA gaps; Plume (EclipseLink) passes all 450 classes | [TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743) |
+
+### `persistence-javatest` on OpenJPA (plus #28)
+
+| Tests | Failing | Cause | Tracking |
+|---|---|---|---|
+| 145 | setup of most classes: NPE in `PMClientBase.displayMap` | `EntityManager.getProperties()` holds `openjpa.jdbc.SynchronizeMappings` with a null value; worked around in the harness (see below) since fb0eaa5 | [OPENJPA-3173](https://issues.apache.org/jira/browse/OPENJPA-3173) |
+| 12 | `types.auto` `autoTypeTest1`–`6` | the schema had no `OPENJPA_SEQUENCE_TABLE` for `GenerationType.AUTO`; added in b17c5ea | — |
+| 4 | `derivedid.ex1b.DIDTest`, `annotations.mapsid.persistMX1Test1` | `@MapsId` on an `@EmbeddedId` attribute writes its own column (`empPK`) instead of the join column | [OPENJPA-2485](https://issues.apache.org/jira/browse/OPENJPA-2485) |
+| 3 | `entityManagerFactory` `addNamedQuery*` (pmservlet) | `addNamedQuery` passed TomEE's `JtaQuery` wrapper to OpenJPA (`ClassCastException`) | [TOMEE-4772](https://issues.apache.org/jira/browse/TOMEE-4772), apache/tomee#3254 |
+| 2 | `annotations.tableGenerator.generatorGlobalTest` | a `@TableGenerator` declared on another, not yet loaded entity is not found | [OPENJPA-3174](https://issues.apache.org/jira/browse/OPENJPA-3174) |
+| 3 | `annotations.orderby.propertyElementCollectionBasicType` (and the undeploy that follows) | property access: the instance variable of an unloaded lazy element collection is null | [OPENJPA-3176](https://issues.apache.org/jira/browse/OPENJPA-3176) |
+| 1 | `query.language.resultContainsFetchReference` (puservlet) | a fetch join over a map-valued collection returns the root once per element while the entities are managed | [OPENJPA-3175](https://issues.apache.org/jira/browse/OPENJPA-3175) |
+| 1 | `annotations.temporal.fieldElementCollectionTemporalTest` (pmservlet) | `List<Date>` element collection returns `GregorianCalendar` proxies; not reproduced outside TomEE, to be analyzed | — |
 
 ## TCK challenges
 
@@ -65,6 +78,12 @@ Excluded in every mode, also in CI ([exclusions/tck-challenges/](exclusions/tck-
   remove it once TomEE ships a Tomcat release with
   [tomcat#1290](https://github.com/apache/tomcat/pull/1290)
   ([BZ 70401](https://bz.apache.org/bugzilla/show_bug.cgi?id=70401)).
+- The `persistence-javatest` partition passes
+  `-Dopenjpa.jdbc.SynchronizeMappings=buildSchema(SchemaAction=none)` to the
+  server, which TomEE adds to every OpenJPA persistence unit. It keeps the TCK
+  schema unchanged and only gives the property a value. Temporary: remove it
+  once OpenJPA ships the fix for
+  [OPENJPA-3173](https://issues.apache.org/jira/browse/OPENJPA-3173).
 - The `tags` partition creates the JSTL tables
   (`environment/database/jstl-derby.ddl.sql`) and sets the JAXP
   `accessExternal*` options on the server JVM.
