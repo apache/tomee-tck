@@ -1,17 +1,11 @@
 # Jakarta WebSocket 2.2 TCK (jakarta.tck:websocket-tck-spec-tests:2.2.0) on
-# the TomEE Plume snapshot, Java 21: 737 tests, 0 failures, 3 errors,
-# 0 skipped. The signature test passes.
+# the TomEE Plume snapshot, Java 21: 737 tests, 0 failures, 0 errors,
+# 0 skipped. The signature test passes. Nothing is excluded.
 #
-# The 3 errors are one behavioral difference in a single class. The
-# server-side configurator reports the extensions the client requested and
-# the extensions it negotiated. TomEE's client-side WebSocket container
-# (Tomcat's tomcat-websocket) always advertises its built-in
-# permessage-deflate extension in the opening handshake, so that extension
-# appears in the requested and negotiated lists the configurator observes,
-# while the test expects only the extensions it declared. The failure
-# reproduces when the class is run on its own, so it is a genuine
-# Tomcat/TomEE client-container behavior to triage upstream, not a harness
-# artifact.
+# The extension-negotiation tests (configurator WSCClientIT) need the TCK's
+# extensions registered with the client container, as Tomcat's own TCK
+# runner does; the runner's Arquillian extension registers them (see
+# TckExtensions in runner-standalone/websocket).
 #
 # The negative-deployment classes (the negdep package) now run and pass: an
 # invalid server endpoint aborts the whole webapp deployment as the spec
@@ -22,9 +16,3 @@
 #
 # Format: maven-surefire excludesFile patterns, applied through
 # -Dtck.exclusions.file (see runner-standalone/README.md).
-
-# Extension negotiation: the configurator observes the client container's
-# built-in permessage-deflate in the requested/negotiated lists
-**/websocket/ee/jakarta/websocket/server/serverendpointconfig/configurator/WSCClientIT.java#getNegotiatedExtensionsRequestedTest
-**/websocket/ee/jakarta/websocket/server/serverendpointconfig/configurator/WSCClientIT.java#getNegotiatedExtensionsResultedTest
-**/websocket/ee/jakarta/websocket/server/serverendpointconfig/configurator/WSCClientIT.java#getNegotiatedExtensionsOrderedByRequestTest

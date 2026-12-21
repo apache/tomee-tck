@@ -34,7 +34,6 @@ listed have none.
 | | | `Issue2162IT`: ajax script count differs under Chrome (passes under HtmlUnit) | — |
 | `rest` | 1 method | a path matching only the superclass `@Path` answers 405 instead of 404 | [TOMEE-4741](https://issues.apache.org/jira/browse/TOMEE-4741) |
 | `security` | 2 classes | OpenID default modules fail token validation | [TOMEE-4660](https://issues.apache.org/jira/browse/TOMEE-4660) |
-| `websocket` | 3 methods | the client container always advertises `permessage-deflate` | [TOMEE-4656](https://issues.apache.org/jira/browse/TOMEE-4656) |
 
 The system properties and overlays the runners need are documented in
 [runner-standalone/README.md](runner-standalone/README.md) and
