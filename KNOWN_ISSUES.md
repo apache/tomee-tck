@@ -42,7 +42,7 @@ The system properties and overlays the runners need are documented in
 ## Plus
 
 [main-tck-pipeline #28](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/28/)
-ran the same commit on Plus (MyFaces, OpenJPA 4.3.0-SNAPSHOT r133d072): 35 of
+ran the same commit on Plus (MyFaces, OpenJPA 4.3.0-SNAPSHOT r133d072): 34 of
 39 suites green. The exclusions above are written for Plume; on Plus these
 suites fail in addition:
 
@@ -51,9 +51,10 @@ suites fail in addition:
 | `platform/persistence-javatest` | 171 tests | OpenJPA gaps and two harness gaps, see [runner-webprofile/KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md) ([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)) |
 | `platform/signature` | `ClientSignature{Jsp,Servlet}Test` | MyFaces 4.1.4 signature, fixed for 4.1.5 ([MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788)) |
 | `standalone/faces` | `Spec1582*IT` (7, injected implicit-object maps answer 500), `Spec1337IT#testResourceEL3`, `Spec1260IT` (3), `ExtensionlessMappingIT#testExtensionlessMappingFoo` | MyFaces on TomEE, to be analyzed |
+| `standalone/faces-old` | `applicationFactoryGetSetApplicationTest`, `facesFlowWebInfEntryExitTest` (#27; the #28 log is no longer kept) | MyFaces on TomEE, to be analyzed |
 
-`standalone/faces-old` and `standalone/rest` failed in #27 and pass in #28
-(`sseBroadcastTest` was flaky). `standalone/persistence` passes on OpenJPA
+`standalone/rest` failed in #27 and passes in #28 (`sseBroadcastTest` was
+flaky). `standalone/persistence` passes on OpenJPA
 since its forked JVM gets 4g.
 
 ## CI
