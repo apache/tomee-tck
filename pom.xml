@@ -43,8 +43,6 @@
     <openwebbeans.version>4.1.0</openwebbeans.version>
     <johnzon.version>2.1.0</johnzon.version>
     <cxf.version>4.2.2</cxf.version>
-    <jakarta.tags.impl.version>3.0.1</jakarta.tags.impl.version>
-    <jakarta.tags.api.version>3.0.2</jakarta.tags.api.version>
     <derby.version>10.15.2.0</derby.version>
     <!-- Derby network server port; the runner lifecycles and the staged
          tomee.xml datasources all honour an override, so a suite can run
@@ -153,16 +151,6 @@
         <groupId>org.apache.cxf</groupId>
         <artifactId>cxf-rt-rs-client</artifactId>
         <version>${cxf.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.glassfish.web</groupId>
-        <artifactId>jakarta.servlet.jsp.jstl</artifactId>
-        <version>${jakarta.tags.impl.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>jakarta.servlet.jsp.jstl</groupId>
-        <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
-        <version>${jakarta.tags.api.version}</version>
       </dependency>
       <dependency>
         <groupId>org.apache.derby</groupId>

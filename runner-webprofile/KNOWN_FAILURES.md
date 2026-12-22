@@ -93,5 +93,3 @@ Excluded in every mode, also in CI ([exclusions/tck-challenges/](exclusions/tck-
 - The `tags` partition creates the JSTL tables
   (`environment/database/jstl-derby.ddl.sql`) and sets the JAXP
   `accessExternal*` options on the server JVM.
-- The overlay replaces `taglibs-shade` with the Jakarta Tags 3.0 API and the
-  GlassFish implementation.

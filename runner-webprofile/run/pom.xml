@@ -187,28 +187,6 @@
               <overWriteIfNewer>true</overWriteIfNewer>
             </configuration>
           </execution>
-          <execution>
-            <id>replace-legacy-tags-implementation</id>
-            <phase>generate-test-resources</phase>
-            <goals><goal>copy</goal></goals>
-            <configuration>
-              <artifactItems>
-                <artifactItem>
-                  <groupId>org.glassfish.web</groupId>
-                  <artifactId>jakarta.servlet.jsp.jstl</artifactId>
-                  <version>${jakarta.tags.impl.version}</version>
-                  <!-- Overwrite the legacy JSTL jar shipped by TomEE. -->
-                  <destFileName>taglibs-shade-${tomee.version}.jar</destFileName>
-                </artifactItem>
-                <artifactItem>
-                  <groupId>jakarta.servlet.jsp.jstl</groupId>
-                  <artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
-                  <version>${jakarta.tags.api.version}</version>
-                </artifactItem>
-              </artifactItems>
-              <outputDirectory>${project.build.directory}/tomee-overlay/lib</outputDirectory>
-            </configuration>
-          </execution>
         </executions>
       </plugin>
       <plugin>
@@ -582,13 +560,9 @@
                         <include name="jsp-api.jar"/>
                         <include name="myfaces-api-*.jar"/>
                         <include name="servlet-api.jar"/>
+                        <include name="taglibs-shade-*.jar"/>
                         <include name="websocket-api.jar"/>
                         <include name="websocket-client-api.jar"/>
-                      </fileset>
-                      <!-- The adapter replaces the distribution's legacy JSTL jar. -->
-                      <fileset dir="${project.build.directory}/tomee-overlay/lib">
-                        <include name="jakarta.servlet.jsp.jstl-api-*.jar"/>
-                        <include name="taglibs-shade-${tomee.version}.jar"/>
                       </fileset>
                     </path>
                     <pathconvert pathsep="${path.separator}"

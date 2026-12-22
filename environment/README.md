@@ -7,7 +7,7 @@ this layout beneath its own `target` directory:
 ```text
 target/tomee-overlay/
 ├── conf/    # environment/tomee/conf plus generated TLS files
-└── lib/     # Derby client runtime and Jakarta Tags implementation
+└── lib/     # Derby client runtime
 ```
 
 The `conf` and `lib` values are source directories. During container
@@ -32,8 +32,7 @@ The runner's preparation phase:
 3. copy `org.apache.derby:derbyclient`, `derbyshared`, and `derbytools` at the
    version in `environment/versions.env` into the overlay `lib` directory (the
    configured `org.apache.derby.jdbc.ClientDriver` is in `derbytools`), while
-   using `derbynet` only in the separate Derby process, and replace TomEE's
-   legacy JSTL jar with the Jakarta Tags 3.0.1 implementation;
+   using `derbynet` only in the separate Derby process;
 4. create the `CTS1` schema and shared Platform tables for every partition
    before TomEE starts. The JDBC and Persistence partitions additionally
    create their technology-specific tables and stored procedures, and the
