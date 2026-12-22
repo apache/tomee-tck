@@ -210,7 +210,7 @@
                   <classifier>${tomee.classifier}</classifier>
                   <type>zip</type>
                   <outputDirectory>${tomee.staging}</outputDirectory>
-                  <includes>**/lib/geronimo-mail_2.1_spec-*.jar,**/lib/geronimo-mail_2.1_provider-*.jar,**/lib/angus-activation-*.jar,**/lib/jakartaee-api-*.jar</includes>
+                  <includes>**/lib/geronimo-mail_2.1_spec-*.jar,**/lib/geronimo-mail_2.1_provider-*.jar,**/lib/jakartaee-api-*.jar</includes>
                 </artifactItem>
               </artifactItems>
             </configuration>
@@ -320,13 +320,13 @@
                 </macrodef>
                 <locate-jar property="tomee.mail.spec.jar" pattern="geronimo-mail_2.1_spec-*.jar"/>
                 <locate-jar property="tomee.mail.provider.jar" pattern="geronimo-mail_2.1_provider-*.jar"/>
-                <locate-jar property="tomee.activation.impl.jar" pattern="angus-activation-*.jar"/>
-                <!-- jakarta.activation API: the distribution's combined API jar. -->
+                <!-- jakarta.activation: the distribution's combined API jar holds the
+                     Apache Geronimo Activation API and implementation. -->
                 <locate-jar property="tomee.api.jar" pattern="jakartaee-api-*.jar"/>
                 <echo message="Mail API under test:      ${tomee.mail.spec.jar}"/>
                 <echo message="Mail provider under test: ${tomee.mail.provider.jar}"/>
                 <property name="tck.api.jar" value="${tomee.mail.spec.jar}${path.separator}${tomee.api.jar}"/>
-                <property name="tck.ci.jar" value="${tomee.mail.provider.jar}${path.separator}${tomee.activation.impl.jar}"/>
+                <property name="tck.ci.jar" value="${tomee.mail.provider.jar}"/>
 
                 <!-- The API_JAR/CI_JAR split of the TCK's own ts.jte: the
                      signature test checks the API jars only, and every test
