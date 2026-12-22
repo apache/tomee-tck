@@ -52,6 +52,7 @@
 # input is collected and the class-level constraint never runs (no "Password
 # fields must match"). Weld proxies implement equals(); MyFaces compares by
 # identity first.
+# Fix: https://github.com/eclipse-ee4j/mojarra/pull/6251
 **/ee/jakarta/tck/faces/test/javaee7/multiFieldValidation/Spec1IT.java#testSimpleValidFieldsInvalidBean
 **/ee/jakarta/tck/faces/test/javaee8/validateWholeBean/Issue4083IT.java
 

@@ -43,7 +43,7 @@ apache/tomee@542d238b6a, MyFaces and OpenJPA 4.3.0-SNAPSHOT r133d072) adds the
 | Partition | Failing | Cause | Tracking |
 |---|---|---|---|
 | `rest` | `jaxrs21/platform/providers/jsonp` (2 tests) | CXF `JsrJsonpProvider` cannot write scalar JSON-P values; fixed for CXF 4.2.6 (TomEE ships 4.2.4) | [CXF-9293](https://issues.apache.org/jira/browse/CXF-9293) |
-| `rest` | `platform/beanvalidation/annotation`: `validateExecutableIsInvalidForBeingShortTest`, `validateExecutableIsNotValidatedTest` | still failing after apache/tomee#3234, to be analyzed | [TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742) |
+| `rest` | `platform/beanvalidation/annotation`: `validateExecutableIsInvalidForBeingShortTest`, `validateExecutableIsNotValidatedTest` | since apache/tomee#3234, getters whose validation `@ValidateOnExecution` turns off are not validated with the resource: 500 instead of 400; fix in [apache/tomee#3255](https://github.com/apache/tomee/pull/3255) | [TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742) |
 | `signature` | `ClientSignature{Jsp,Servlet}Test`, webprofile and plus | MyFaces 4.1.4 `UIComponent.getRenderer` signature; fixed for MyFaces 4.1.5 | [MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788), [TOMEE-4739](https://issues.apache.org/jira/browse/TOMEE-4739) |
 | `persistence-javatest` | webprofile and plus: 19 tests (plus #29), broken down below | mostly OpenJPA gaps; Plume (EclipseLink) passes all 450 classes | [TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743) |
 
