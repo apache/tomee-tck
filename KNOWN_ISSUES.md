@@ -34,7 +34,7 @@ listed have none.
 | | | `<f:validateWholeBean>`: Mojarra matches inputs with `equals()` on the CDI proxy, which OWB forwards to the instance, so nothing is validated (Mojarra; fix in [mojarra#6251](https://github.com/eclipse-ee4j/mojarra/pull/6251)) | [TOMEE-4646](https://issues.apache.org/jira/browse/TOMEE-4646) |
 | | | `MethodValidationIT` expects Hibernate Validator's `ConstraintViolationException` message text (TCK challenge) | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647), [faces#2302](https://github.com/jakartaee/faces/issues/2302) |
 | | | `Issue2162IT`: ajax script count differs under Chrome (passes under HtmlUnit) | — |
-| `rest` | 1 method | a path matching only the superclass `@Path` answers 405 instead of 404 | [TOMEE-4741](https://issues.apache.org/jira/browse/TOMEE-4741) |
+| `rest` | 1 method | `PUT` and `DELETE` on a path no resource matches answer 405 instead of 404, from Tomcat's `DefaultServlet`; fix in [apache/tomee#3256](https://github.com/apache/tomee/pull/3256) | [TOMEE-4659](https://issues.apache.org/jira/browse/TOMEE-4659) |
 
 The system properties and overlays the runners need are documented in
 [runner-standalone/README.md](runner-standalone/README.md) and

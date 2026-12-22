@@ -14,6 +14,7 @@
 # Format: maven-surefire excludesFile patterns, applied through
 # -Dtck.exclusions.file (see runner-standalone/README.md).
 
-# A request to a path only matching the superclass @Path must answer 404;
-# TomEE/CXF answers 405.
+# TOMEE-4659: a PUT to a path no resource matches must answer 404; TomEE passes
+# it on to Tomcat's DefaultServlet, which answers 405.
+# Fix: https://github.com/apache/tomee/pull/3256
 **/ee/jakarta/tck/ws/rs/spec/resource/annotationprecedence/subclass/JAXRSClientIT.java#incorrectPathOnClassTest
