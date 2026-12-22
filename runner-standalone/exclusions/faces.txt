@@ -3,11 +3,11 @@
 # commandLink, protectedViews), and faces-signaturetest on TomEE Plume's
 # Mojarra, Java 21. With this file applied the suite runs 298 tests, 0
 # failures, 0 errors, 17 skipped. The 10 classes excluded below split into
-# one TomEE gap, one OpenWebBeans bug, one Mojarra bug, one TCK portability
+# one accepted TCK challenge, one OpenWebBeans bug, one Mojarra bug, one TCK portability
 # problem and one Chrome-only Mojarra behavior;
 # old-tck-selenium runs unmodified and needs no exclusions:
 #   - faces-config xsi:schemaLocation on the nonstandard https XSI namespace
-#     (TCK, challenged): 1 class (Spec1760IT) whose faces-config carries child
+#     (accepted TCK challenge): 1 class (Spec1760IT) whose faces-config carries child
 #     elements.
 #   - Faces CDI implicit-object injection (@Inject @RequestCookieMap /
 #     @SessionMap / @ViewMap Map): 5 classes.
@@ -24,18 +24,13 @@
 # this file to every TCK module through the invoker as
 # -Dsurefire.excludesFile/-Dfailsafe.excludesFile.
 
-# --- TCK: faces-config on the https XSI namespace (TOMEE-4644) ---
-# Challenged: https://github.com/jakartaee/faces/issues/2303 - the descriptors
-# bind xsi to https://www.w3.org/2001/XMLSchema-instance instead of the XML
-# Schema instance namespace, so they do not conform to web-facesconfig_4_0.xsd.
-# TomEE's ReadDescriptors.readFacesConfig (sxc/JAXB) rejects the unexpected
-# {https://www.w3.org/2001/XMLSchema-instance}schemaLocation attribute the
-# Faces 4.1 descriptors declare on the nonstandard https XSI namespace, so the
-# deployment fails to unmarshall its WEB-INF/faces-config.xml. Only descriptors
-# with child content hit the strict path: the sibling uiRepeat/Spec1263IT and
-# uuidConverter/Spec1819IT modules carry the same https namespace on an empty
-# <faces-config> and deploy and pass. Spec1760IT is the one class whose
-# faces-config has a <faces-config-extension> child.
+# --- TCK: faces-config on the https XSI namespace (accepted challenge) ---
+# https://github.com/jakartaee/faces/issues/2303, accepted: the descriptor
+# binds xsi to https://www.w3.org/2001/XMLSchema-instance instead of the XML
+# Schema instance namespace, so it does not conform to
+# web-facesconfig_4_0.xsd. TomEE accepts such descriptors since TOMEE-4644
+# (apache/tomee#3249), so this is no TomEE gap. Remove the entry once a TCK
+# service release fixes the descriptor.
 **/org/eclipse/ee4j/tck/faces/faces41/headAndBodyRenderer/Spec1760IT.java
 
 # --- Faces CDI implicit-object injection ---
