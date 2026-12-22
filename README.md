@@ -261,7 +261,7 @@ runner-standalone/run-standalone-suite.sh concurrency
 
 See [runner-standalone/README.md](runner-standalone/README.md) for the
 per-specification status. On Plume every suite but Mail is green in
-main-tck-pipeline #30: CDI, CDI EE, REST, Security, Authentication and Faces
+main-tck-pipeline #30: CDI, CDI EE, REST, Authentication and Faces
 with reviewed exclusions, the others without any. The Mail runner failed before
 running a test there; 5b3fe09 fixes the runner, not yet confirmed by a run.
 

@@ -35,7 +35,6 @@ listed have none.
 | | | `MethodValidationIT` expects Hibernate Validator's `ConstraintViolationException` message text (TCK challenge) | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647), [faces#2302](https://github.com/jakartaee/faces/issues/2302) |
 | | | `Issue2162IT`: ajax script count differs under Chrome (passes under HtmlUnit) | — |
 | `rest` | 1 method | a path matching only the superclass `@Path` answers 405 instead of 404 | [TOMEE-4741](https://issues.apache.org/jira/browse/TOMEE-4741) |
-| `security` | 2 classes | OpenID default modules fail token validation | [TOMEE-4660](https://issues.apache.org/jira/browse/TOMEE-4660) |
 
 The system properties and overlays the runners need are documented in
 [runner-standalone/README.md](runner-standalone/README.md) and
