@@ -7,11 +7,11 @@ source of truth. The files in
 (`TCK_EXCLUSIONS=reviewed`, the default). `TOMEE_CLASSIFIER=webprofile` adds
 the overrides in [exclusions/webprofile/](exclusions/webprofile/).
 
-## main-tck-pipeline #26
+## main-tck-pipeline #30
 
-TomEE `main` at apache/tomee@c872c5828a, Plume, Java 21, 2026-12-19:
-**10,111 of 10,115 tests pass (99.96%)**, 1,128 of 1,130 classes. Only
-`rest` is not green.
+TomEE `main` at apache/tomee@97f8bb1cf0, Plume, Java 21, 2026-12-21:
+**10,107 of 10,111 tests pass (99.96%)**, 1,128 of 1,130 classes. Only
+`rest` is not green. Four skipped `persistence-javatest` tests are not counted.
 
 | Partition | Tests | Classes |
 |---|---|---|
@@ -24,7 +24,7 @@ TomEE `main` at apache/tomee@c872c5828a, Plume, Java 21, 2026-12-19:
 | `pages` | 18 / 18 | 2 / 2 |
 | `persistence-servlet` | 3 / 3 | 1 / 1 |
 | `persistence-javatest` | 3,811 / 3,811 | 450 / 450 |
-| `rest` | 129 / 133 | 16 / 18 |
+| `rest` | 125 / 129 | 16 / 18 |
 | `tags` | 541 / 541 | 50 / 50 |
 | `transactions` | 154 / 154 | 16 / 16 |
 | `websocket-platform` | 12 / 12 | 5 / 5 |
@@ -34,9 +34,9 @@ Since #22, `enterprise-beans-30` passes with the harness setting below, and
 apache/tomee#3234 ([TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742))
 fixed 32 `rest` tests. `json-binding` counts without the challenged classes.
 
-Plus ([main-tck-pipeline #28](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/28/),
-same commit, MyFaces and OpenJPA 4.3.0-SNAPSHOT r133d072) adds the `signature`
-and `persistence-javatest` gaps below; `rest` fails the same 4 tests.
+Plus ([main-tck-pipeline #29](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/29/),
+apache/tomee@542d238b6a, MyFaces and OpenJPA 4.3.0-SNAPSHOT r133d072) adds the
+`signature` and `persistence-javatest` gaps below; `rest` fails the same 4 tests.
 
 ## Open gaps
 
@@ -45,21 +45,26 @@ and `persistence-javatest` gaps below; `rest` fails the same 4 tests.
 | `rest` | `jaxrs21/platform/providers/jsonp` (2 tests) | CXF `JsrJsonpProvider` cannot write scalar JSON-P values; fixed for CXF 4.2.6 (TomEE ships 4.2.4) | [CXF-9293](https://issues.apache.org/jira/browse/CXF-9293) |
 | `rest` | `platform/beanvalidation/annotation`: `validateExecutableIsInvalidForBeingShortTest`, `validateExecutableIsNotValidatedTest` | still failing after apache/tomee#3234, to be analyzed | [TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742) |
 | `signature` | `ClientSignature{Jsp,Servlet}Test`, webprofile and plus | MyFaces 4.1.4 `UIComponent.getRenderer` signature; fixed for MyFaces 4.1.5 | [MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788), [TOMEE-4739](https://issues.apache.org/jira/browse/TOMEE-4739) |
-| `persistence-javatest` | webprofile and plus: 171 tests (plus #28), broken down below | OpenJPA gaps; Plume (EclipseLink) passes all 450 classes | [TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743) |
+| `persistence-javatest` | webprofile and plus: 19 tests (plus #29), broken down below | mostly OpenJPA gaps; Plume (EclipseLink) passes all 450 classes | [TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743) |
 
-### `persistence-javatest` on OpenJPA (plus #28)
+### `persistence-javatest` on OpenJPA (plus #29)
+
+19 of 3,816 tests fail, 171 in #28. The harness changes b17c5ea
+(`OPENJPA_SEQUENCE_TABLE`) and fb0eaa5 (`SynchronizeMappings`, see below) fixed
+the rest; the tests marked "new" failed in their setup before fb0eaa5.
 
 | Tests | Failing | Cause | Tracking |
 |---|---|---|---|
-| 145 | setup of most classes: NPE in `PMClientBase.displayMap` | `EntityManager.getProperties()` holds `openjpa.jdbc.SynchronizeMappings` with a null value; worked around in the harness (see below) since fb0eaa5 | [OPENJPA-3173](https://issues.apache.org/jira/browse/OPENJPA-3173) |
-| 12 | `types.auto` `autoTypeTest1`–`6` | the schema had no `OPENJPA_SEQUENCE_TABLE` for `GenerationType.AUTO`; added in b17c5ea | — |
-| 4 | `derivedid.ex1b.DIDTest`, `annotations.mapsid.persistMX1Test1` | `@MapsId` on an `@EmbeddedId` attribute writes its own column (`empPK`) instead of the join column | [OPENJPA-2485](https://issues.apache.org/jira/browse/OPENJPA-2485) |
-| 3 | `entityManagerFactory` `addNamedQuery*` (pmservlet) | `addNamedQuery` passed TomEE's `JtaQuery` wrapper to OpenJPA (`ClassCastException`) | [TOMEE-4772](https://issues.apache.org/jira/browse/TOMEE-4772), apache/tomee#3254 |
-| 2 | `annotations.tableGenerator.generatorGlobalTest` | a `@TableGenerator` declared on another, not yet loaded entity is not found | [OPENJPA-3174](https://issues.apache.org/jira/browse/OPENJPA-3174) |
-| 2 | `annotations.orderby.propertyElementCollectionBasicType` | property access: the instance variable of an unloaded lazy element collection is null | [OPENJPA-3176](https://issues.apache.org/jira/browse/OPENJPA-3176) |
-| 1 | `query.language.resultContainsFetchReference` (puservlet) | a fetch join over a map-valued collection returns the root once per element while the entities are managed | [OPENJPA-3175](https://issues.apache.org/jira/browse/OPENJPA-3175) |
+| 4 | `derivedid.ex1b.DIDTest`, `annotations.mapsid.persistMX1Test1` | `@MapsId` on an `@EmbeddedId` attribute writes its own column (`empPK`) instead of the join column | [OPENJPA-2485](https://issues.apache.org/jira/browse/OPENJPA-2485), apache/openjpa#403 |
+| 3 | `entityManagerFactory` `addNamedQuery*` (pmservlet) | `addNamedQuery` passed TomEE's `JtaQuery` wrapper to OpenJPA (`ClassCastException`); fixed in TomEE after #29 | [TOMEE-4772](https://issues.apache.org/jira/browse/TOMEE-4772), apache/tomee#3254 |
+| 2 | `annotations.tableGenerator.generatorGlobalTest` | a `@TableGenerator` declared on another, not yet loaded entity is not found | [OPENJPA-3174](https://issues.apache.org/jira/browse/OPENJPA-3174), apache/openjpa#400 |
+| 2 | `annotations.orderby.propertyElementCollectionBasicType` | property access: the instance variable of an unloaded lazy element collection is null | [OPENJPA-3176](https://issues.apache.org/jira/browse/OPENJPA-3176), apache/openjpa#402 |
+| 1 | `query.language.resultContainsFetchReference` (puservlet) | a fetch join over a map-valued collection returns the root once per element while the entities are managed | [OPENJPA-3175](https://issues.apache.org/jira/browse/OPENJPA-3175), apache/openjpa#401 |
 | 1 | `annotations.temporal.fieldElementCollectionTemporalTest` (pmservlet) | `List<Date>` element collection returns `GregorianCalendar` proxies; not reproduced outside TomEE, to be analyzed | — |
-| 1 | not yet assigned to a cause | | |
+| 1 | undeploy of `jpa_core_annotations_orderby_puservlet_vehicle_web.war` | `Unable to undeploy`, to be analyzed | — |
+| 2 | `ee.entityManager` `createEntityManagerSynchronizationTypeTest`, `...TypeMapTest` (pmservlet, new) | OpenJPA: `SynchronizationType.UNSYNCHRONIZED is not yet supported`; the map variant also hits a `Boolean` to `String` `ClassCastException` in `EntityManagerFactoryImpl.doCreateEM` | — |
+| 2 | `core.entityManager.Client1` `autoCloseableTest` (new) | `createEntityManager` finds no JDBC driver or data source for the persistence unit, to be analyzed | — |
+| 1 | `core.entityManager.Client1` `isJoinedToTransactionTest` (pmservlet, new) | returns false inside a transaction, to be analyzed (OpenJPA or TomEE) | — |
 
 ## TCK challenges
 

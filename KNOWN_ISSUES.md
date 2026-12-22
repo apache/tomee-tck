@@ -1,9 +1,11 @@
 # Known issues
 
 Open TomEE gaps against the Jakarta EE 11 TCKs, as of
-[main-tck-pipeline #26](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/26/)
-(2026-12-19, TomEE `main` at apache/tomee@c872c5828a, Plume, Java 21): 38 of
-39 suites green, only `platform/rest` is unstable.
+[main-tck-pipeline #30](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/30/)
+(2026-12-21, TomEE `main` at apache/tomee@97f8bb1cf0, Plume, Java 21): 37 of
+39 suites green. `platform/rest` is unstable, and `standalone/mail` failed
+before running a test because its runner still expected `angus-activation`;
+fixed in 5b3fe09, not yet confirmed by a run.
 All TomEE issues are collected under
 [TOMEE-4746](https://issues.apache.org/jira/browse/TOMEE-4746).
 
@@ -12,13 +14,13 @@ test passes.
 
 ## Platform catalog
 
-10,111 of 10,115 tests pass (99.96%). CI runs it without exclusions, apart from
+10,107 of 10,111 tests pass (99.96%). CI runs it without exclusions, apart from
 TCK bugs with a challenge. Open gaps:
 [runner-webprofile/KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md).
 
 ## Standalone suites
 
-All standalone suites pass with these exclusions
+All standalone suites except `mail` (see above) pass with these exclusions
 ([runner-standalone/exclusions/](runner-standalone/exclusions/)). Suites not
 listed have none.
 
@@ -41,21 +43,22 @@ The system properties and overlays the runners need are documented in
 
 ## Plus
 
-[main-tck-pipeline #28](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/28/)
-ran the same commit on Plus (MyFaces, OpenJPA 4.3.0-SNAPSHOT r133d072): 34 of
-39 suites green. The exclusions above are written for Plume; on Plus these
-suites fail in addition:
+[main-tck-pipeline #29](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/29/)
+(2026-12-21, apache/tomee@542d238b6a, MyFaces, OpenJPA 4.3.0-SNAPSHOT
+r133d072): 33 of 39 suites green. `platform/rest` and `standalone/mail` fail as
+on Plume. The exclusions above are written for Plume; on Plus these suites fail
+in addition:
 
 | Suite | Failing | Cause |
 |---|---|---|
-| `platform/persistence-javatest` | 171 tests | OpenJPA gaps and two harness gaps, see [runner-webprofile/KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md) ([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)) |
+| `platform/persistence-javatest` | 19 of 3,816 tests (171 in #28) | mostly OpenJPA gaps, see [runner-webprofile/KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md) ([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)) |
 | `platform/signature` | `ClientSignature{Jsp,Servlet}Test` | MyFaces 4.1.4 signature, fixed for 4.1.5 ([MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788)) |
 | `standalone/faces` | `Spec1582*IT` (7, injected implicit-object maps answer 500), `Spec1337IT#testResourceEL3`, `Spec1260IT` (3), `ExtensionlessMappingIT#testExtensionlessMappingFoo` | MyFaces on TomEE, to be analyzed |
-| `standalone/faces-old` | `applicationFactoryGetSetApplicationTest`, `facesFlowWebInfEntryExitTest` (#27; the #28 log is no longer kept) | MyFaces on TomEE, to be analyzed |
+| `standalone/faces-old` | `applicationFactoryGetSetApplicationTest`, `facesFlowWebInfEntryExitTest` | MyFaces on TomEE, to be analyzed |
 
-`standalone/rest` failed in #27 and passes in #28 (`sseBroadcastTest` was
-flaky). `standalone/persistence` passes on OpenJPA
-since its forked JVM gets 4g.
+`standalone/rest` failed in #27 and passes since #28 (`sseBroadcastTest` was
+flaky). `standalone/persistence` passes on OpenJPA since its forked JVM gets
+4g.
 
 ## CI
 
