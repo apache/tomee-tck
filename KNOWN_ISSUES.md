@@ -35,12 +35,25 @@ listed have none.
 | | | `Issue2162IT`: ajax script count differs under Chrome (passes under HtmlUnit) | — |
 | `rest` | 1 method | `PUT` and `DELETE` on a path no resource matches answer 405 instead of 404, from Tomcat's `DefaultServlet`; fix in [apache/tomee#3256](https://github.com/apache/tomee/pull/3256) | [TOMEE-4659](https://issues.apache.org/jira/browse/TOMEE-4659) |
 
-Found while fixing the REST gaps, not covered by a TCK test:
+Spec violations no TCK test covers:
 
 - [TOMEE-4773](https://issues.apache.org/jira/browse/TOMEE-4773): the return
-  value of a getter resource method on a CDI bean is not validated.
+  value of a getter resource method on a CDI bean is not validated. Needs
+  [BVAL-235](https://issues.apache.org/jira/browse/BVAL-235).
 - [TOMEE-4774](https://issues.apache.org/jira/browse/TOMEE-4774): an invalid
-  return value of a CDI resource method answers 400 instead of 500.
+  return value of a CDI resource method answers 400. Jakarta REST 4.0,
+  [section 7.6](https://jakarta.ee/specifications/restful-ws/4.0/jakarta-restful-ws-spec-4.0.html#validation_and_error_reporting),
+  requires 500.
+- [TOMEE-4775](https://issues.apache.org/jira/browse/TOMEE-4775):
+  `@Transactional` applies the rollback decision for the first exception of a
+  method to all later ones, so a `RuntimeException` can commit (Jakarta
+  Transactions 2.0, section 3.7).
+- [TOMEE-4776](https://issues.apache.org/jira/browse/TOMEE-4776):
+  `metadata-complete="true"` in `web.xml` switches off CDI (Jakarta Servlet
+  6.1, section 8.1).
+
+TOMEE-4775 and TOMEE-4776 were reproduced on the 11.0.0-SNAPSHOT builds of
+2026-12-24 and 2026-12-22.
 
 The system properties and overlays the runners need are documented in
 [runner-standalone/README.md](runner-standalone/README.md) and
