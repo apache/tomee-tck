@@ -16,6 +16,16 @@
     Password cts1
   </Resource>
 
+  <!-- Non-transactional, for the RESOURCE_LOCAL persistence units of the
+       Persistence tests (Platform TCK guide, Jakarta Persistence Test Setup). -->
+  <Resource id="jdbc/DB_no_tx" type="DataSource">
+    JdbcDriver org.apache.derby.jdbc.ClientDriver
+    JdbcUrl jdbc:derby://localhost:${tck.derby.port}/derbyDB;create=true
+    UserName cts1
+    Password cts1
+    JtaManaged false
+  </Resource>
+
   <Resource id="jdbc/DBTimer" type="DataSource">
     JdbcDriver org.apache.derby.jdbc.ClientDriver
     JdbcUrl jdbc:derby://localhost:${tck.derby.port}/derbyDB;create=true

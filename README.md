@@ -269,7 +269,8 @@ with reviewed exclusions, the others without any.
 `environment/tomee/conf` contains a minimal TomEE overlay carrying only what
 the TCK requires:
 
-- `tomee.xml` declares `jdbc/DB1`, `jdbc/DB2`, and `jdbc/DBTimer` using the
+- `tomee.xml` declares `jdbc/DB1`, `jdbc/DB2`, `jdbc/DBTimer` and the
+  non-transactional `jdbc/DB_no_tx` using the
   TCK-documented Derby test account `cts1`.
 - `tomcat-users.xml` contains only the users, passwords and groups prescribed
   by the EE 11 TCK guide (`j2ee_vi`, `javajoe`, `j2ee`, and `j2ee_ri`). These
