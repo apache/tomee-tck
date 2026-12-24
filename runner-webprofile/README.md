@@ -18,9 +18,8 @@ test; all 450 Jakarta Persistence javatest classes pass there. Set
 instead. The script then merges the per-partition overrides from
 `platform-suite-webprofile.tsv` over the base manifest and prefers
 partition exclusions from `exclusions/webprofile/` where they exist. Its
-persistence list predates the OpenJPA 4.3.0-SNAPSHOT fixes and still excludes
-247 of the 450 classes; without exclusions 19 tests in 15 classes fail on
-OpenJPA (main-tck-pipeline #29, Plus):
+persistence list holds the 6 tests that fail on OpenJPA 4.3.0-SNAPSHOT
+(main-tck-pipeline #31, Plus):
 
 ```shell
 TOMEE_CLASSIFIER=webprofile runner-webprofile/run-platform-suite.sh javatest persistence-javatest
@@ -93,9 +92,8 @@ TCK_EXCLUSIONS=none runner-webprofile/run-platform-suite.sh servlet rest
 ```
 
 The manifest contains 1,132 Platform TCK classes. After the reviewed TomEE
-compatibility exclusions, 1,118 classes remain enabled on the default Plume
-distribution (871 on the OpenJPA-based `webprofile` distribution, whose
-persistence exclusions are outdated, see above). The counts were re-derived independently from the published
+compatibility exclusions, 1,130 classes remain enabled on the default Plume
+distribution (1,128 on the OpenJPA-based `webprofile` distribution). The counts were re-derived independently from the published
 11.0.3 jars by scanning class-level (and inherited) JUnit `@Tag` annotations;
 every artifact in `jakarta.tck:artifacts-bom` carrying classes in the strict
 `web` group is represented here. The only intentionally unlisted `web`-tagged
