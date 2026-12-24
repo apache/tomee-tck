@@ -59,10 +59,10 @@ undeploy of the `orderby` application did not occur again.
 
 | Tests | Failing | Cause | Tracking |
 |---|---|---|---|
-| 1 | `annotations.temporal.fieldElementCollectionTemporalTest` (pmservlet) | `List<Date>` element collection returns `GregorianCalendar` proxies; not reproduced outside TomEE, to be analyzed | — |
-| 2 | `ee.entityManager` `createEntityManagerSynchronizationTypeTest`, `...TypeMapTest` (pmservlet) | OpenJPA: `SynchronizationType.UNSYNCHRONIZED is not yet supported`; the map variant also hits a `Boolean` to `String` `ClassCastException` in `EntityManagerFactoryImpl.doCreateEM` | — |
-| 2 | `core.entityManager.Client1` `autoCloseableTest` | `createEntityManager` finds no JDBC driver or data source for the persistence unit, to be analyzed | — |
-| 1 | `core.entityManager.Client1` `isJoinedToTransactionTest` (pmservlet) | returns false inside a transaction, to be analyzed (OpenJPA or TomEE) | — |
+| 1 | `annotations.temporal.fieldElementCollectionTemporalTest` (pmservlet) | `List<Date>` element collection returns `GregorianCalendar` proxies, because another entity maps the same column as `Calendar` | [OPENJPA-3179](https://issues.apache.org/jira/browse/OPENJPA-3179) |
+| 2 | `ee.entityManager` `createEntityManagerSynchronizationTypeTest`, `...TypeMapTest` (pmservlet) | OpenJPA: `SynchronizationType.UNSYNCHRONIZED is not yet supported`; the map variant also hits a `Boolean` to `String` `ClassCastException` in `EntityManagerFactoryImpl.doCreateEM` | [OPENJPA-2670](https://issues.apache.org/jira/browse/OPENJPA-2670), [OPENJPA-3181](https://issues.apache.org/jira/browse/OPENJPA-3181) |
+| 2 | `core.entityManager.Client1` `autoCloseableTest` | TCK challenge, excluded since #31: the test needs the optional `Persistence.createEntityManagerFactory` inside the container | [platform-tck#2761](https://github.com/jakartaee/platform-tck/issues/2761) |
+| 1 | `core.entityManager.Client1` `isJoinedToTransactionTest` (pmservlet) | OpenJPA returns false for an entity manager created inside the JTA transaction | [OPENJPA-3180](https://issues.apache.org/jira/browse/OPENJPA-3180) |
 
 ## TCK challenges
 
@@ -71,6 +71,7 @@ Excluded in every mode, also in CI ([exclusions/tck-challenges/](exclusions/tck-
 | Partition | Excluded | Reason |
 |---|---|---|
 | `json-binding` | `SerializersCustomizationCDI{Jsp,Servlet}Test` | TCK bug, fixed in the JSON-B TCK ([jsonb-api#413](https://github.com/jakartaee/jsonb-api/pull/413)) but not in Platform TCK 11.0.3 ([platform-tck#2757](https://github.com/jakartaee/platform-tck/pull/2757)) |
+| `persistence-javatest` | `core.entityManager` `Client1{Pm,Pu}servletTest#autoCloseableTest` | requires the Java SE bootstrapping API inside the container, which Jakarta Persistence 3.2 section 9.7 makes optional; challenge open, not accepted yet ([platform-tck#2761](https://github.com/jakartaee/platform-tck/issues/2761)). Fails on OpenJPA, passes on EclipseLink |
 
 ## Harness settings
 

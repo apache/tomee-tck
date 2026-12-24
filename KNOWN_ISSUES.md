@@ -69,7 +69,7 @@ in addition:
 
 | Suite | Failing | Cause |
 |---|---|---|
-| `platform/persistence-javatest` | 6 of 3,815 tests (19 in #29) | OpenJPA or TomEE, see [runner-webprofile/KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md) ([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)) |
+| `platform/persistence-javatest` | 6 of 3,815 tests (19 in #29) | 4 OpenJPA bugs; 2 tests excluded since with an open TCK challenge ([platform-tck#2761](https://github.com/jakartaee/platform-tck/issues/2761)); see [runner-webprofile/KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md) ([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)) |
 | `platform/signature` | `ClientSignature{Jsp,Servlet}Test` | MyFaces 4.1.4 signature, fixed for 4.1.5 ([MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788)) |
 | `standalone/faces` | `Spec1582*IT` (7, injected implicit-object maps answer 500), `Spec1337IT#testResourceEL3`, `Spec1260IT` (3), `ExtensionlessMappingIT#testExtensionlessMappingFoo` | MyFaces on TomEE, to be analyzed |
 | `standalone/faces-old` | `applicationFactoryGetSetApplicationTest`, `facesFlowWebInfEntryExitTest` | MyFaces on TomEE, to be analyzed |
