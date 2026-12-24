@@ -72,6 +72,9 @@
                         <tomee.ajpPort>-1</tomee.ajpPort>
                         <tomee.dir>target/tomee/server</tomee.dir>
                         <tomee.appWorkingDir>target/tomee/arquillian</tomee.appWorkingDir>
+                        <!-- web.xml with the COOKIE session tracking mode,
+                             staged by the runner pom. -->
+                        <tomee.conf>${project.build.directory}/tomee-overlay/conf</tomee.conf>
                         <tomee.cleanOnStartUp>true</tomee.cleanOnStartUp>
                         <!-- Plume ships Mojarra, the implementation the TCK
                              was developed against. -->

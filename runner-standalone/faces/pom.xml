@@ -45,6 +45,32 @@
 
   <build>
     <plugins>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>stage-tomee-web-xml</id>
+            <phase>generate-test-resources</phase>
+            <goals><goal>unpack</goal></goals>
+            <configuration>
+              <skip>${tck.standalone.skip}</skip>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>org.apache.tomee</groupId>
+                  <artifactId>apache-tomee</artifactId>
+                  <version>${tomee.version}</version>
+                  <classifier>${tomee.classifier}</classifier>
+                  <type>zip</type>
+                  <outputDirectory>${project.build.directory}/tomee</outputDirectory>
+                  <includes>**/conf/web.xml</includes>
+                </artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
       <!-- Step 1: download, verify, unpack, and patch the TCK. -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
@@ -65,6 +91,22 @@
                   </condition>
                 </fail>
                 <unzip src="${project.build.directory}/jakarta-faces-tck-${faces.tck.version}.zip" dest="${project.build.directory}/jakarta-faces-tck-${faces.tck.version}"/>
+
+                <!-- ExtensionlessMappingIT expects links without ;jsessionid.
+                     MyFaces creates the session before it renders the page,
+                     so the first response rewrites the links. Faces 5.0 sets
+                     the COOKIE tracking mode in that test application
+                     (jakartaee/faces#1989); set it in the distribution's
+                     global web.xml instead of changing the TCK. -->
+                <copy todir="${project.build.directory}/tomee-overlay/conf"
+                      overwrite="true" flatten="true">
+                  <fileset dir="${project.build.directory}/tomee"
+                           includes="**/conf/web.xml"/>
+                </copy>
+                <replace file="${project.build.directory}/tomee-overlay/conf/web.xml"
+                         token="&lt;/session-config&gt;"
+                         value="    &lt;tracking-mode&gt;COOKIE&lt;/tracking-mode&gt;${line.separator}    &lt;/session-config&gt;"
+                         failOnNoReplacements="true"/>
 
                 <!-- Inject the tomee-remote profile into the TCK parent pom. -->
                 <loadfile property="tomee.remote.profile" srcFile="${project.basedir}/src/test/resources/tomee-remote-profile.xml" encoding="UTF-8">

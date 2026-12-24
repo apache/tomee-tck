@@ -71,8 +71,12 @@ in addition:
 |---|---|---|
 | `platform/persistence-javatest` | 6 of 3,815 tests (19 in #29) | 4 OpenJPA bugs; 2 tests excluded since with an open TCK challenge ([platform-tck#2761](https://github.com/jakartaee/platform-tck/issues/2761)); see [runner-webprofile/KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md) ([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)) |
 | `platform/signature` | `ClientSignature{Jsp,Servlet}Test` | MyFaces 4.1.4 signature, fixed for 4.1.5 ([MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788)) |
-| `standalone/faces` | `Spec1582*IT` (7, injected implicit-object maps answer 500), `Spec1337IT#testResourceEL3`, `Spec1260IT` (3), `ExtensionlessMappingIT#testExtensionlessMappingFoo` | MyFaces on TomEE, to be analyzed |
-| `standalone/faces-old` | `applicationFactoryGetSetApplicationTest`, `facesFlowWebInfEntryExitTest` | MyFaces on TomEE, to be analyzed |
+| `standalone/faces` | `Spec1582*IT` (7) | OpenWebBeans ignores the type parameters in `Instance.select(TypeLiteral)` ([OWB-1480](https://issues.apache.org/jira/browse/OWB-1480)); fix in [openwebbeans#154](https://github.com/apache/openwebbeans/pull/154) |
+| | `Spec1260IT` (3) | The TCK does not accept the prefix-mapped URLs the specification defines (TCK challenge, [faces#2306](https://github.com/jakartaee/faces/issues/2306)); MyFaces may prefer the extension mapping like Mojarra ([MYFACES-4792](https://issues.apache.org/jira/browse/MYFACES-4792)) |
+| | `Spec1337IT#testResourceEL3` | MyFaces leaves the partially rendered page in the response, so Tomcat does not write its error page ([MYFACES-4791](https://issues.apache.org/jira/browse/MYFACES-4791)) |
+| | `ExtensionlessMappingIT#testExtensionlessMappingFoo` | `;jsessionid` in the rendered links; the runner sets the `COOKIE` session tracking mode since, as Faces 5.0 does in the test application ([faces#1989](https://github.com/jakartaee/faces/pull/1989)) |
+| `standalone/faces-old` | `applicationFactoryGetSetApplicationTest` | `ApplicationFactory.setApplication` has no effect with OpenWebBeans ([OWB-1481](https://issues.apache.org/jira/browse/OWB-1481)) |
+| | `facesFlowWebInfEntryExitTest` | MyFaces does not find the start node of a flow defined in `/WEB-INF` ([MYFACES-4790](https://issues.apache.org/jira/browse/MYFACES-4790)) |
 
 `standalone/persistence` passes on OpenJPA since its forked JVM gets
 4g.
