@@ -35,10 +35,12 @@ listed have none.
 | | | `MethodValidationIT` expects Hibernate Validator's `ConstraintViolationException` message text (accepted TCK challenge; fixed in the TCK by [faces#2308](https://github.com/jakartaee/faces/pull/2308)) | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647), [faces#2302](https://github.com/jakartaee/faces/issues/2302) |
 | `rest` | 1 method | `PUT` and `DELETE` on a path no resource matches answer 405 instead of 404, from Tomcat's `DefaultServlet`; fix in [apache/tomee#3256](https://github.com/apache/tomee/pull/3256) | [TOMEE-4659](https://issues.apache.org/jira/browse/TOMEE-4659) |
 
-`Issue2162IT` of the `faces` suite is no longer excluded and may turn it red. It
-failed under Chrome with Mojarra 4.1; upstream closed
-[faces#1776](https://github.com/jakartaee/faces/issues/1776) because it passes
-with Mojarra 5.0. The next runs show the result on Plume and Plus.
+`Issue2162IT` of the `faces` suite is no longer excluded. It passes on Plus
+(MyFaces) and fails on Plume until OpenWebBeans is fixed: equal EL method
+expressions are not equal once OpenWebBeans wraps them, so Mojarra registers and
+calls a `preRenderView` listener twice
+([OWB-1482](https://issues.apache.org/jira/browse/OWB-1482), fix in
+[openwebbeans#158](https://github.com/apache/openwebbeans/pull/158)).
 
 Spec violations no TCK test covers:
 

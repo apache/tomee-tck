@@ -2,10 +2,9 @@
 # (faces22/23/40/41), the Chrome/Selenium old-tck-selenium modules (ajax,
 # commandLink, protectedViews), and faces-signaturetest on TomEE Plume's
 # Mojarra, Java 21. With this file applied the suite runs 296 tests, 17
-# skipped. Issue2162IT is re-enabled to get its current result (it failed
-# under Chrome before, jakartaee/faces#1776). The 10 classes excluded below
-# split into three accepted TCK challenges, one OpenWebBeans bug and one
-# Mojarra bug;
+# skipped. Issue2162IT is not excluded and fails on Mojarra until OWB-1482 is
+# fixed. The 10 classes excluded below split into three accepted TCK
+# challenges, one OpenWebBeans bug and one Mojarra bug;
 # old-tck-selenium runs unmodified and needs no exclusions:
 #   - faces-config xsi:schemaLocation on the nonstandard https XSI namespace
 #     (accepted TCK challenge): 1 class (Spec1760IT) whose faces-config carries child
