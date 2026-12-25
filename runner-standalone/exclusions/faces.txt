@@ -1,10 +1,11 @@
 # Jakarta Faces 4.1 TCK source reactor (4.1.2), modern Arquillian modules
 # (faces22/23/40/41), the Chrome/Selenium old-tck-selenium modules (ajax,
 # commandLink, protectedViews), and faces-signaturetest on TomEE Plume's
-# Mojarra, Java 21. With this file applied the suite runs 295 tests, 0
-# failures, 0 errors, 17 skipped. The 11 classes excluded below split into
-# three accepted TCK challenges, one OpenWebBeans bug, one Mojarra bug and one
-# Chrome-only Mojarra behavior;
+# Mojarra, Java 21. With this file applied the suite runs 296 tests, 17
+# skipped. Issue2162IT is re-enabled to get its current result (it failed
+# under Chrome before, jakartaee/faces#1776). The 10 classes excluded below
+# split into three accepted TCK challenges, one OpenWebBeans bug and one
+# Mojarra bug;
 # old-tck-selenium runs unmodified and needs no exclusions:
 #   - faces-config xsi:schemaLocation on the nonstandard https XSI namespace
 #     (accepted TCK challenge): 1 class (Spec1760IT) whose faces-config carries child
@@ -17,8 +18,6 @@
 #     classes.
 #   - CDI method-level bean validation message (accepted TCK challenge): 2
 #     methods of 1 class (MethodValidationIT).
-#   - Mojarra ajax re-init under Chrome (flagged in the TCK source itself): 1
-#     class.
 # The signature test and the rest of the reactor pass. The legacy JavaTest
 # old-tck half (a separate JavaTest harness) lives in
 # runner-standalone-faces-old and is not covered here.
@@ -83,9 +82,3 @@
 # next 4.1 TCK service release.
 **/ee/jakarta/tck/faces/test/javaee7/cdimethodvalidation/cdimethodvalidation/MethodValidationIT.java#testCorrectUsage2
 **/ee/jakarta/tck/faces/test/javaee7/cdimethodvalidation/cdimethodvalidation/MethodValidationIT.java#testIncorrectUsage
-
-# --- Mojarra ajax re-init under Chrome ---
-# The ajax response re-executes the inline "Init called" script a different
-# number of times than the TCK expects. The test source itself notes this as a
-# Mojarra codebase issue that appears under Chrome and passes under HtmlUnit.
-**/ee/jakarta/tck/faces/test/servlet30/ajax_selenium/Issue2162IT.java

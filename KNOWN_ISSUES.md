@@ -28,13 +28,17 @@ listed have none.
 | `authentication` | 1 method | `ServletProfileSPITest#CheckMsgInfoKey` requires Jakarta Authorization, which the Web Profile does not mandate (TCK challenge) | [TOMEE-4745](https://issues.apache.org/jira/browse/TOMEE-4745), [authentication#219](https://github.com/jakartaee/authentication/issues/219) |
 | `cdi` | 79 entries | OpenWebBeans 4.1 has no build-compatible extensions (`BuildServices`), which the method invoker tests also use; some observer, specialization and interceptor cases. In progress: [openwebbeans#150](https://github.com/apache/openwebbeans/pull/150) (extensions, an optional module TomEE has to add), [openwebbeans#148](https://github.com/apache/openwebbeans/pull/148) (stereotypes), [openwebbeans#149](https://github.com/apache/openwebbeans/pull/149) (invokers, merged), [apache/tomee#3251](https://github.com/apache/tomee/pull/3251) (discovery) | [TOMEE-4744](https://issues.apache.org/jira/browse/TOMEE-4744), [OWB-1476](https://issues.apache.org/jira/browse/OWB-1476) |
 | `cdi-ee` | 104 entries | as `cdi` | [TOMEE-4744](https://issues.apache.org/jira/browse/TOMEE-4744), [OWB-1476](https://issues.apache.org/jira/browse/OWB-1476) |
-| `faces` | 14 entries | `Spec1760IT`'s `faces-config.xml` binds `xsi` to the https XSI namespace and does not conform to the Faces schema (accepted TCK challenge; TomEE accepts the descriptor since TOMEE-4644) | [TOMEE-4644](https://issues.apache.org/jira/browse/TOMEE-4644), [faces#2303](https://github.com/jakartaee/faces/issues/2303) |
+| `faces` | 13 entries | `Spec1760IT`'s `faces-config.xml` binds `xsi` to the https XSI namespace and does not conform to the Faces schema (accepted TCK challenge; TomEE accepts the descriptor since TOMEE-4644) | [TOMEE-4644](https://issues.apache.org/jira/browse/TOMEE-4644), [faces#2303](https://github.com/jakartaee/faces/issues/2303) |
 | | | `Spec1260IT` (3 methods) does not accept the prefix-mapped URLs the specification defines (accepted TCK challenge; fails on MyFaces, passes on Mojarra) | [faces#2306](https://github.com/jakartaee/faces/issues/2306) |
 | | | OWB client proxies of interfaces do not forward `toString()`, so the implicit-object maps print the proxy (OpenWebBeans; fix in [openwebbeans#145](https://github.com/apache/openwebbeans/pull/145)) | [TOMEE-4645](https://issues.apache.org/jira/browse/TOMEE-4645), [OWB-1475](https://issues.apache.org/jira/browse/OWB-1475) |
 | | | `<f:validateWholeBean>`: Mojarra matches inputs with `equals()` on the CDI proxy, which OWB forwards to the instance, so nothing is validated (Mojarra; fixed by [mojarra#6251](https://github.com/eclipse-ee4j/mojarra/pull/6251), merged for 4.0.34; TomEE needs a 4.1 release with it) | [TOMEE-4646](https://issues.apache.org/jira/browse/TOMEE-4646) |
 | | | `MethodValidationIT` expects Hibernate Validator's `ConstraintViolationException` message text (accepted TCK challenge; fixed in the TCK by [faces#2308](https://github.com/jakartaee/faces/pull/2308)) | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647), [faces#2302](https://github.com/jakartaee/faces/issues/2302) |
-| | | `Issue2162IT`: ajax script count differs under Chrome (passes under HtmlUnit) | — |
 | `rest` | 1 method | `PUT` and `DELETE` on a path no resource matches answer 405 instead of 404, from Tomcat's `DefaultServlet`; fix in [apache/tomee#3256](https://github.com/apache/tomee/pull/3256) | [TOMEE-4659](https://issues.apache.org/jira/browse/TOMEE-4659) |
+
+`Issue2162IT` of the `faces` suite is no longer excluded and may turn it red. It
+failed under Chrome with Mojarra 4.1; upstream closed
+[faces#1776](https://github.com/jakartaee/faces/issues/1776) because it passes
+with Mojarra 5.0. The next runs show the result on Plume and Plus.
 
 Spec violations no TCK test covers:
 

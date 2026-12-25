@@ -24,7 +24,7 @@
     (faces22/23/40/41 and util) plus the Chrome/Selenium old-tck-selenium
     modules (ajax, commandLink, protectedViews) and the faces-signaturetest
     module against TomEE Plume, which ships Mojarra. With exclusions applied
-    the suite runs 295 tests. The signature test checks the Mojarra artifact
+    the suite runs 296 tests. The signature test checks the Mojarra artifact
     TomEE bundles (faces.impl.version below must track the jakarta.faces jar
     in the distribution's lib directory). The legacy JavaTest old-tck half
     lives in runner-standalone-faces-old. Run with:
