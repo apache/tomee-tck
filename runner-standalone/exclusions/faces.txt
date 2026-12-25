@@ -3,8 +3,8 @@
 # commandLink, protectedViews), and faces-signaturetest on TomEE Plume's
 # Mojarra, Java 21. With this file applied the suite runs 295 tests, 0
 # failures, 0 errors, 17 skipped. The 11 classes excluded below split into
-# two accepted TCK challenges, one OpenWebBeans bug, one Mojarra bug, one TCK portability
-# problem and one Chrome-only Mojarra behavior;
+# three accepted TCK challenges, one OpenWebBeans bug, one Mojarra bug and one
+# Chrome-only Mojarra behavior;
 # old-tck-selenium runs unmodified and needs no exclusions:
 #   - faces-config xsi:schemaLocation on the nonstandard https XSI namespace
 #     (accepted TCK challenge): 1 class (Spec1760IT) whose faces-config carries child
@@ -15,7 +15,8 @@
 #     @SessionMap / @ViewMap Map): 5 classes.
 #   - Faces whole-bean / cross-field validation (<f:validateWholeBean>): 2
 #     classes.
-#   - CDI method-level bean validation rendering: 1 class.
+#   - CDI method-level bean validation message (accepted TCK challenge): 2
+#     methods of 1 class (MethodValidationIT).
 #   - Mojarra ajax re-init under Chrome (flagged in the TCK source itself): 1
 #     class.
 # The signature test and the rest of the reactor pass. The legacy JavaTest
@@ -71,13 +72,15 @@
 **/ee/jakarta/tck/faces/test/javaee7/multiFieldValidation/Spec1IT.java#testSimpleValidFieldsInvalidBean
 **/ee/jakarta/tck/faces/test/javaee8/validateWholeBean/Issue4083IT.java
 
-# --- CDI method-level bean validation (TCK challenge) ---
-# TOMEE-4647, TCK challenge https://github.com/jakartaee/faces/issues/2302
-# (reproducer: https://github.com/rzo1/faces-tck-method-validation-message).
+# --- TCK: CDI method-level bean validation message (accepted challenge) ---
+# TOMEE-4647, https://github.com/jakartaee/faces/issues/2302, accepted on
+# 2026-12-25 (reproducer: https://github.com/rzo1/faces-tck-method-validation-message).
 # Method validation works: BVal throws
 # ConstraintViolationException("sayHello.arg0: my message"). The tests also
 # assert "FooConstraint", which only Hibernate Validator's exception message
-# contains; Bean Validation does not define that text.
+# contains; Bean Validation does not define that text. Fixed in the TCK by
+# https://github.com/jakartaee/faces/pull/2308; remove the entries with the
+# next 4.1 TCK service release.
 **/ee/jakarta/tck/faces/test/javaee7/cdimethodvalidation/cdimethodvalidation/MethodValidationIT.java#testCorrectUsage2
 **/ee/jakarta/tck/faces/test/javaee7/cdimethodvalidation/cdimethodvalidation/MethodValidationIT.java#testIncorrectUsage
 
