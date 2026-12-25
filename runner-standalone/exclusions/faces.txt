@@ -1,14 +1,16 @@
 # Jakarta Faces 4.1 TCK source reactor (4.1.2), modern Arquillian modules
 # (faces22/23/40/41), the Chrome/Selenium old-tck-selenium modules (ajax,
 # commandLink, protectedViews), and faces-signaturetest on TomEE Plume's
-# Mojarra, Java 21. With this file applied the suite runs 298 tests, 0
-# failures, 0 errors, 17 skipped. The 10 classes excluded below split into
-# one accepted TCK challenge, one OpenWebBeans bug, one Mojarra bug, one TCK portability
+# Mojarra, Java 21. With this file applied the suite runs 295 tests, 0
+# failures, 0 errors, 17 skipped. The 11 classes excluded below split into
+# two accepted TCK challenges, one OpenWebBeans bug, one Mojarra bug, one TCK portability
 # problem and one Chrome-only Mojarra behavior;
 # old-tck-selenium runs unmodified and needs no exclusions:
 #   - faces-config xsi:schemaLocation on the nonstandard https XSI namespace
 #     (accepted TCK challenge): 1 class (Spec1760IT) whose faces-config carries child
 #     elements.
+#   - Prefix-mapped URLs of the exact mapping tests (accepted TCK challenge):
+#     3 methods of 1 class (Spec1260IT).
 #   - Faces CDI implicit-object injection (@Inject @RequestCookieMap /
 #     @SessionMap / @ViewMap Map): 5 classes.
 #   - Faces whole-bean / cross-field validation (<f:validateWholeBean>): 2
@@ -32,6 +34,17 @@
 # (apache/tomee#3249), so this is no TomEE gap. Remove the entry once a TCK
 # service release fixes the descriptor.
 **/org/eclipse/ee4j/tck/faces/faces41/headAndBodyRenderer/Spec1760IT.java
+
+# --- TCK: prefix-mapped URLs of exact mapped views (accepted challenge) ---
+# https://github.com/jakartaee/faces/issues/2306, accepted on 2026-12-24: for
+# a target without an exact mapping the implementation may pick any prefix or
+# extension mapping, but the tests expect the wrong URLs for the prefix
+# mapping. They fail on MyFaces 4.1.4 (main-tck-pipeline #34, Plus, Java 21)
+# and pass on Mojarra, which picks the extension mapping. The next 4.1 TCK
+# service release corrects the assertions; remove the entries with it.
+**/ee/jakarta/tck/faces/test/servlet40/exactmapping_selenium/Spec1260IT.java#testLinkToNonExactMappedView
+**/ee/jakarta/tck/faces/test/servlet40/exactmapping_selenium/Spec1260IT.java#testPostBackOnLinkedNonExactMappedView
+**/ee/jakarta/tck/faces/test/servlet40/exactmapping_selenium/Spec1260IT.java#testResourceReferenceFromExactMappedView
 
 # --- Faces CDI implicit-object injection ---
 # TOMEE-4645 / OWB-1475. The beans render map.toString() of an injected

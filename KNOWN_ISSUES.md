@@ -1,10 +1,10 @@
 # Known issues
 
 Open TomEE gaps against the Jakarta EE 11 TCKs, as of
-[main-tck-pipeline #32](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/32/)
-(2026-12-23, TomEE `main` at apache/tomee@97f8bb1cf0, Plume, Java 21): 38 of
-39 suites green, `platform/rest` is unstable. The run confirms the `mail`
-runner fix, the OpenID classes of `security` and the Tags jar TomEE ships.
+[main-tck-pipeline #33](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/33/)
+(2026-12-24, TomEE `main` at apache/tomee@97f8bb1cf0, Plume, Java 21): 38 of
+39 suites green, `platform/rest` is unstable. Same results as #32, apart
+from the challenged `autoCloseableTest`, which is excluded since.
 All TomEE issues are collected under
 [TOMEE-4746](https://issues.apache.org/jira/browse/TOMEE-4746).
 
@@ -13,7 +13,7 @@ test passes.
 
 ## Platform catalog
 
-10,107 of 10,111 tests pass (99.96%). CI runs it without exclusions, apart from
+10,105 of 10,109 tests pass (99.96%). CI runs it without exclusions, apart from
 TCK bugs with a challenge. Open gaps:
 [runner-webprofile/KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md).
 
@@ -28,7 +28,8 @@ listed have none.
 | `authentication` | 1 method | `ServletProfileSPITest#CheckMsgInfoKey` requires Jakarta Authorization, which the Web Profile does not mandate (TCK challenge) | [TOMEE-4745](https://issues.apache.org/jira/browse/TOMEE-4745), [authentication#219](https://github.com/jakartaee/authentication/issues/219) |
 | `cdi` | 79 entries | OpenWebBeans 4.1 has no build-compatible extensions (`BuildServices`), which the method invoker tests also use; some observer, specialization and interceptor cases. In progress: [openwebbeans#150](https://github.com/apache/openwebbeans/pull/150) (extensions, an optional module TomEE has to add), [openwebbeans#148](https://github.com/apache/openwebbeans/pull/148) (stereotypes), [openwebbeans#149](https://github.com/apache/openwebbeans/pull/149) (invokers, merged), [apache/tomee#3251](https://github.com/apache/tomee/pull/3251) (discovery) | [TOMEE-4744](https://issues.apache.org/jira/browse/TOMEE-4744), [OWB-1476](https://issues.apache.org/jira/browse/OWB-1476) |
 | `cdi-ee` | 104 entries | as `cdi` | [TOMEE-4744](https://issues.apache.org/jira/browse/TOMEE-4744), [OWB-1476](https://issues.apache.org/jira/browse/OWB-1476) |
-| `faces` | 11 entries | `Spec1760IT`'s `faces-config.xml` binds `xsi` to the https XSI namespace and does not conform to the Faces schema (accepted TCK challenge; TomEE accepts the descriptor since TOMEE-4644) | [TOMEE-4644](https://issues.apache.org/jira/browse/TOMEE-4644), [faces#2303](https://github.com/jakartaee/faces/issues/2303) |
+| `faces` | 14 entries | `Spec1760IT`'s `faces-config.xml` binds `xsi` to the https XSI namespace and does not conform to the Faces schema (accepted TCK challenge; TomEE accepts the descriptor since TOMEE-4644) | [TOMEE-4644](https://issues.apache.org/jira/browse/TOMEE-4644), [faces#2303](https://github.com/jakartaee/faces/issues/2303) |
+| | | `Spec1260IT` (3 methods) does not accept the prefix-mapped URLs the specification defines (accepted TCK challenge; fails on MyFaces, passes on Mojarra) | [faces#2306](https://github.com/jakartaee/faces/issues/2306) |
 | | | OWB client proxies of interfaces do not forward `toString()`, so the implicit-object maps print the proxy (OpenWebBeans; fix in [openwebbeans#145](https://github.com/apache/openwebbeans/pull/145)) | [TOMEE-4645](https://issues.apache.org/jira/browse/TOMEE-4645), [OWB-1475](https://issues.apache.org/jira/browse/OWB-1475) |
 | | | `<f:validateWholeBean>`: Mojarra matches inputs with `equals()` on the CDI proxy, which OWB forwards to the instance, so nothing is validated (Mojarra; fixed by [mojarra#6251](https://github.com/eclipse-ee4j/mojarra/pull/6251), merged for 4.0.34; TomEE needs a 4.1 release with it) | [TOMEE-4646](https://issues.apache.org/jira/browse/TOMEE-4646) |
 | | | `MethodValidationIT` expects Hibernate Validator's `ConstraintViolationException` message text (TCK challenge) | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647), [faces#2302](https://github.com/jakartaee/faces/issues/2302) |
@@ -61,25 +62,26 @@ The system properties and overlays the runners need are documented in
 
 ## Plus
 
-[main-tck-pipeline #31](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/31/)
-(2026-12-22, apache/tomee@97f8bb1cf0, MyFaces, OpenJPA
-4.3.0-20261222.155310-40): 34 of 39 suites green. `platform/rest` fails as on
-Plume. The exclusions above are written for Plume; on Plus these suites fail
-in addition:
+[main-tck-pipeline #34](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/34/)
+(2026-12-24, apache/tomee@d06f654040, MyFaces 4.1.4, OpenJPA
+4.3.0-20261224.115544-42, OpenWebBeans 4.1.2-20261224.174656-7): 33 of 39
+suites green. `platform/rest` fails as on Plume. The exclusions above are
+written for Plume; on Plus these suites fail in addition:
 
 | Suite | Failing | Cause |
 |---|---|---|
-| `platform/persistence-javatest` | 6 of 3,815 tests (19 in #29) | 4 OpenJPA bugs; 2 tests excluded since with an open TCK challenge ([platform-tck#2761](https://github.com/jakartaee/platform-tck/issues/2761)); see [runner-webprofile/KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md) ([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)) |
+| `platform/persistence-javatest` | 4 of 3,813 tests | OpenJPA. Fixed after the run for 4.3.0: [OPENJPA-3180](https://issues.apache.org/jira/browse/OPENJPA-3180), [OPENJPA-2670](https://issues.apache.org/jira/browse/OPENJPA-2670). Open: [openjpa#406](https://github.com/apache/openjpa/pull/406), [openjpa#408](https://github.com/apache/openjpa/pull/408). See [runner-webprofile/KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md) ([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)) |
 | `platform/signature` | `ClientSignature{Jsp,Servlet}Test` | MyFaces 4.1.4 signature, fixed for 4.1.5 ([MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788)) |
 | `standalone/faces` | `Spec1582*IT` (7) | OpenWebBeans ignores the type parameters in `Instance.select(TypeLiteral)` ([OWB-1480](https://issues.apache.org/jira/browse/OWB-1480)); fix in [openwebbeans#154](https://github.com/apache/openwebbeans/pull/154) |
-| | `Spec1260IT` (3) | The TCK does not accept the prefix-mapped URLs the specification defines (TCK challenge, [faces#2306](https://github.com/jakartaee/faces/issues/2306)); MyFaces may prefer the extension mapping like Mojarra ([MYFACES-4792](https://issues.apache.org/jira/browse/MYFACES-4792)) |
-| | `Spec1337IT#testResourceEL3` | MyFaces leaves the partially rendered page in the response, so Tomcat does not write its error page ([MYFACES-4791](https://issues.apache.org/jira/browse/MYFACES-4791)) |
-| | `ExtensionlessMappingIT#testExtensionlessMappingFoo` | `;jsessionid` in the rendered links; the runner sets the `COOKIE` session tracking mode since, as Faces 5.0 does in the test application ([faces#1989](https://github.com/jakartaee/faces/pull/1989)) |
-| `standalone/faces-old` | `applicationFactoryGetSetApplicationTest` | `ApplicationFactory.setApplication` has no effect with OpenWebBeans ([OWB-1481](https://issues.apache.org/jira/browse/OWB-1481)) |
-| | `facesFlowWebInfEntryExitTest` | MyFaces does not find the start node of a flow defined in `/WEB-INF` ([MYFACES-4790](https://issues.apache.org/jira/browse/MYFACES-4790)) |
+| | `Spec1337IT#testResourceEL3` | MyFaces leaves the partially rendered page in the response, so Tomcat does not write its error page; fixed for 4.1.5 ([MYFACES-4791](https://issues.apache.org/jira/browse/MYFACES-4791)) |
+| | `Spec1260IT` (3) | Accepted TCK challenge, excluded since the run (see above). MyFaces 4.1.5 also changes the mapping it picks ([MYFACES-4792](https://issues.apache.org/jira/browse/MYFACES-4792)) |
+| `standalone/faces-old` | `facesFlowWebInfEntryExitTest` | MyFaces does not find the start node of a flow defined in `/WEB-INF`; fixed for 4.1.5 ([MYFACES-4790](https://issues.apache.org/jira/browse/MYFACES-4790)) |
+| `standalone/persistence` | no test ran | The CI build failed before the tests started; its log is gone. The same TomEE zip passes the suite locally on Java 21 (2,135 tests, 0 failures, 4 skipped), so this is no OpenJPA gap |
 
-`standalone/persistence` passes on OpenJPA since its forked JVM gets
-4g.
+Fixed since #31: `applicationFactoryGetSetApplicationTest`
+([OWB-1481](https://issues.apache.org/jira/browse/OWB-1481), OpenWebBeans
+4.1.2-SNAPSHOT) and `ExtensionlessMappingIT` (`COOKIE` session tracking mode
+in the runner). MyFaces 4.1.5 is not released yet.
 
 ## CI
 

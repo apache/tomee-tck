@@ -60,7 +60,7 @@ def facesImage =
 // Timeouts in minutes. ~5,400 JavaTest tests plus an old-tck source build and
 // a 245-webapp deployment: a full faces-old run takes ~2.5 h on a warm
 // workstation, so it gets more headroom than the other suites. The modern
-// faces reactor takes ~45-60 min warm (TCK download, provision, 298
+// faces reactor takes ~45-60 min warm (TCK download, provision, 295
 // Selenium/Arquillian/sigtest tests); a cold CI node also pulls the browser
 // image and repopulates the Maven repository from scratch. security-old
 // shares the plain default: even with the one-off old-tck source build it

@@ -1,8 +1,9 @@
 # Override for the OpenJPA-based webprofile distribution
-# (TOMEE_CLASSIFIER=webprofile). Java 21, 2026-12-22: the tests that fail on
-# OpenJPA 4.3.0-SNAPSHOT in main-tck-pipeline #31, which ran Plus; the same
-# OpenJPA ships in webprofile, which was not run. None of them fails on Plume
-# (EclipseLink). Causes: KNOWN_FAILURES.md, TOMEE-4743.
+# (TOMEE_CLASSIFIER=webprofile). Java 21, 2026-12-24: the tests that fail on
+# OpenJPA 4.3.0-SNAPSHOT in main-tck-pipeline #34, which ran Plus, and the
+# challenged autoCloseableTest (platform-tck#2761). The same OpenJPA ships in
+# webprofile, which was not run. None of them fails on Plume (EclipseLink).
+# Causes: KNOWN_FAILURES.md, TOMEE-4743.
 **/ee/jakarta/tck/persistence/core/annotations/temporal/ClientPmservletTest.java#fieldElementCollectionTemporalTest
 **/ee/jakarta/tck/persistence/core/entityManager/Client1PmservletTest.java#autoCloseableTest
 **/ee/jakarta/tck/persistence/core/entityManager/Client1PmservletTest.java#isJoinedToTransactionTest
