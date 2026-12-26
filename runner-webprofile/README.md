@@ -18,8 +18,8 @@ test; all 450 Jakarta Persistence javatest classes pass there. Set
 instead. The script then merges the per-partition overrides from
 `platform-suite-webprofile.tsv` over the base manifest and prefers
 partition exclusions from `exclusions/webprofile/` where they exist. Its
-persistence list holds the 4 tests that fail on OpenJPA 4.3.0-SNAPSHOT
-(main-tck-pipeline #34, Plus) and the 2 challenged ones:
+persistence list holds only the 2 challenged tests; the others pass on OpenJPA
+4.3.0-SNAPSHOT (main-tck-pipeline #35, Plus):
 
 ```shell
 TOMEE_CLASSIFIER=webprofile runner-webprofile/run-platform-suite.sh javatest persistence-javatest

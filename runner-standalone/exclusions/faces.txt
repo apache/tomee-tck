@@ -1,18 +1,15 @@
 # Jakarta Faces 4.1 TCK source reactor (4.1.2), modern Arquillian modules
 # (faces22/23/40/41), the Chrome/Selenium old-tck-selenium modules (ajax,
 # commandLink, protectedViews), and faces-signaturetest on TomEE Plume's
-# Mojarra, Java 21. With this file applied the suite runs 296 tests, 17
-# skipped. Issue2162IT is not excluded and fails on Mojarra until OWB-1482 is
-# fixed. The 10 classes excluded below split into three accepted TCK
-# challenges, one OpenWebBeans bug and one Mojarra bug;
+# Mojarra, Java 21. With this file applied the suite runs 301 tests, 17
+# skipped. The 5 classes excluded below split into three accepted TCK
+# challenges and one Mojarra bug;
 # old-tck-selenium runs unmodified and needs no exclusions:
 #   - faces-config xsi:schemaLocation on the nonstandard https XSI namespace
 #     (accepted TCK challenge): 1 class (Spec1760IT) whose faces-config carries child
 #     elements.
 #   - Prefix-mapped URLs of the exact mapping tests (accepted TCK challenge):
 #     3 methods of 1 class (Spec1260IT).
-#   - Faces CDI implicit-object injection (@Inject @RequestCookieMap /
-#     @SessionMap / @ViewMap Map): 5 classes.
 #   - Faces whole-bean / cross-field validation (<f:validateWholeBean>): 2
 #     classes.
 #   - CDI method-level bean validation message (accepted TCK challenge): 2
@@ -44,18 +41,6 @@
 **/ee/jakarta/tck/faces/test/servlet40/exactmapping_selenium/Spec1260IT.java#testLinkToNonExactMappedView
 **/ee/jakarta/tck/faces/test/servlet40/exactmapping_selenium/Spec1260IT.java#testPostBackOnLinkedNonExactMappedView
 **/ee/jakarta/tck/faces/test/servlet40/exactmapping_selenium/Spec1260IT.java#testResourceReferenceFromExactMappedView
-
-# --- Faces CDI implicit-object injection ---
-# TOMEE-4645 / OWB-1475. The beans render map.toString() of an injected
-# @RequestCookieMap / @SessionMap / @ViewMap Map. Mojarra registers these as
-# normal-scoped beans with bean class Map; OWB's proxy for an interface does
-# not forward toString(), so the page shows the proxy identity instead of
-# "{}". Fix in OpenWebBeans (apache/openwebbeans#145).
-**/ee/jakarta/tck/faces/test/javaee8/cdi/Issue3729IT.java
-**/ee/jakarta/tck/faces/test/javaee8/cdi/Issue3730IT.java
-**/ee/jakarta/tck/faces/test/javaee8/cdi/Issue3731IT.java
-**/ee/jakarta/tck/faces/test/javaee8/cdi/Spec1582RequestCookieMap2IT.java
-**/ee/jakarta/tck/faces/test/javaee8/cdi/Spec1582ViewMap2IT.java
 
 # --- Faces whole-bean / cross-field validation ---
 # TOMEE-4646, Mojarra bug. WholeBeanValidator (4.1.21, line 235) picks the
