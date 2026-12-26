@@ -46,7 +46,7 @@ needs OpenJPA 4.3.0, which is not released yet.
 | Partition | Failing | Cause | Tracking |
 |---|---|---|---|
 | `rest` | `jaxrs21/platform/providers/jsonp` (2 tests) | CXF `JsrJsonpProvider` cannot write scalar JSON-P values; fixed by [cxf#3833](https://github.com/apache/cxf/pull/3833) for CXF 4.2.6 (TomEE ships 4.2.4) | [CXF-9293](https://issues.apache.org/jira/browse/CXF-9293) |
-| `rest` | `platform/beanvalidation/annotation`: `validateExecutableIsInvalidForBeingShortTest`, `validateExecutableIsNotValidatedTest` | since apache/tomee#3234, getters whose validation `@ValidateOnExecution` turns off are not validated with the resource: 500 instead of 400; fix in [apache/tomee#3255](https://github.com/apache/tomee/pull/3255) | [TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742) |
+| `rest` | `platform/beanvalidation/annotation`: `validateExecutableIsInvalidForBeingShortTest`, `validateExecutableIsNotValidatedTest` | since apache/tomee#3234, getters whose validation `@ValidateOnExecution` turns off are not validated with the resource: 500 instead of 400; fixed after #36 by [apache/tomee#3255](https://github.com/apache/tomee/pull/3255) | [TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742) |
 | `signature` | `ClientSignature{Jsp,Servlet}Test`, webprofile and plus | MyFaces 4.1.4 `UIComponent.getRenderer` signature; fixed for MyFaces 4.1.5 | [MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788), [TOMEE-4739](https://issues.apache.org/jira/browse/TOMEE-4739) |
 
 ## TCK challenges
@@ -56,7 +56,7 @@ Excluded in every mode, also in CI ([exclusions/tck-challenges/](exclusions/tck-
 | Partition | Excluded | Reason |
 |---|---|---|
 | `json-binding` | `SerializersCustomizationCDI{Jsp,Servlet}Test` | TCK bug, fixed in the JSON-B TCK ([jsonb-api#413](https://github.com/jakartaee/jsonb-api/pull/413)) but not in Platform TCK 11.0.3 ([platform-tck#2757](https://github.com/jakartaee/platform-tck/pull/2757)) |
-| `persistence-javatest` | `core.entityManager` `Client1{Pm,Pu}servletTest#autoCloseableTest` | requires the Java SE bootstrapping API inside the container, which Jakarta Persistence 3.2 section 9.7 makes optional; challenge open, not accepted yet ([platform-tck#2761](https://github.com/jakartaee/platform-tck/issues/2761)). Fails on OpenJPA, passes on EclipseLink |
+| `persistence-javatest` | `core.entityManager` `Client1{Pm,Pu}servletTest#autoCloseableTest` | requires the Java SE bootstrapping API inside the container, which Jakarta Persistence 3.2 section 9.7 makes optional; challenge open, not accepted yet ([platform-tck#2761](https://github.com/jakartaee/platform-tck/issues/2761), fix proposed in [platform-tck#2762](https://github.com/jakartaee/platform-tck/pull/2762)). Fails on OpenJPA, passes on EclipseLink |
 
 ## Harness settings
 

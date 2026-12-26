@@ -262,7 +262,7 @@ runner-standalone/run-standalone-suite.sh concurrency
 See [runner-standalone/README.md](runner-standalone/README.md) for the
 per-specification status. On Plume every suite except Faces
 (`Issue2162IT`, fixed in OpenWebBeans) is green in main-tck-pipeline #36:
-CDI, CDI EE, REST, Authentication and Faces run with reviewed exclusions,
+CDI, CDI EE, Authentication and Faces run with reviewed exclusions,
 the others without any.
 
 ## Environment templates

@@ -32,10 +32,10 @@ listed have none.
 | | | `Spec1260IT` (3 methods) does not accept the prefix-mapped URLs the specification defines (accepted TCK challenge; fails on MyFaces, passes on Mojarra) | [faces#2306](https://github.com/jakartaee/faces/issues/2306) |
 | | | `<f:validateWholeBean>`: Mojarra matches inputs with `equals()` on the CDI proxy, which OWB forwards to the instance, so nothing is validated (Mojarra; fixed by [mojarra#6251](https://github.com/eclipse-ee4j/mojarra/pull/6251), merged for 4.0.34; TomEE needs a 4.1 release with it) | [TOMEE-4646](https://issues.apache.org/jira/browse/TOMEE-4646) |
 | | | `MethodValidationIT` expects Hibernate Validator's `ConstraintViolationException` message text (accepted TCK challenge; fixed in the TCK by [faces#2308](https://github.com/jakartaee/faces/pull/2308)) | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647), [faces#2302](https://github.com/jakartaee/faces/issues/2302) |
-| `rest` | 1 method | `PUT` and `DELETE` on a path no resource matches answer 405 instead of 404, from Tomcat's `DefaultServlet`; fix in [apache/tomee#3256](https://github.com/apache/tomee/pull/3256) | [TOMEE-4659](https://issues.apache.org/jira/browse/TOMEE-4659) |
 
 Six `faces` tests are no longer excluded and need an OpenWebBeans
-4.1.2-SNAPSHOT newer than 4.1.2-20261224.174656-7, which #35 and #36 used:
+4.1.2-SNAPSHOT newer than 4.1.2-20261224.174656-7, which #35 and #36 used
+(4.1.2-20261226.174701-8 has both fixes):
 
 - `Issue2162IT` fails on Plume and passes on Plus: equal EL method expressions
   were not equal once OpenWebBeans wrapped them, so Mojarra called a
@@ -48,6 +48,12 @@ Six `faces` tests are no longer excluded and need an OpenWebBeans
   ([TOMEE-4645](https://issues.apache.org/jira/browse/TOMEE-4645),
   [OWB-1475](https://issues.apache.org/jira/browse/OWB-1475), merged in
   [openwebbeans#145](https://github.com/apache/openwebbeans/pull/145)).
+
+`incorrectPathOnClassTest` of the `rest` suite is no longer excluded either: a
+`PUT` or `DELETE` on a path no resource matches answers 404 since
+apache/tomee@578270e0be
+([TOMEE-4659](https://issues.apache.org/jira/browse/TOMEE-4659)). It was
+excluded in #35 and #36.
 
 Spec violations no TCK test covers:
 

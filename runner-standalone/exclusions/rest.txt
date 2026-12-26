@@ -6,15 +6,10 @@
 # providers) and pins the CXF client to the HttpURLConnection conduit
 # (org.apache.cxf.transport.http.forceURLConnection=true); the async conduit's
 # no-entity handling — tracked upstream as CXF-9039 — otherwise fails the
-# getLength()/hasEntity() assertions. The 3 tests below are TomEE/CXF
-# product results; the two Feature/DynamicFeature discovery tests are re-enabled
-# since TOMEE-4643. Reviewed exclusions keep the remaining suite runnable;
-# they are not compatibility passes.
+# getLength()/hasEntity() assertions. The 3 failing tests are re-enabled: the two
+# Feature/DynamicFeature discovery tests since TOMEE-4643, and
+# incorrectPathOnClassTest since TOMEE-4659 (404 instead of 405, fixed in
+# apache/tomee@578270e0be). Nothing is excluded.
 #
 # Format: maven-surefire excludesFile patterns, applied through
 # -Dtck.exclusions.file (see runner-standalone/README.md).
-
-# TOMEE-4659: a PUT to a path no resource matches must answer 404; TomEE passes
-# it on to Tomcat's DefaultServlet, which answers 405.
-# Fix: https://github.com/apache/tomee/pull/3256
-**/ee/jakarta/tck/ws/rs/spec/resource/annotationprecedence/subclass/JAXRSClientIT.java#incorrectPathOnClassTest

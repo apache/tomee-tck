@@ -2,6 +2,7 @@
 # the container. Jakarta Persistence 3.2, section 9.7, does not require support
 # for the Java SE bootstrapping APIs there. Challenge, filed 2026-12-24 and not
 # accepted yet: https://github.com/jakartaee/platform-tck/issues/2761
+# (proposed fix: https://github.com/jakartaee/platform-tck/pull/2762).
 # Fails on OpenJPA ("A JDBC driver or data source class name must be
 # specified", main-tck-pipeline #31, Java 21), passes on EclipseLink. Remove
 # the entries if the challenge is rejected.
