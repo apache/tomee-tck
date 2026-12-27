@@ -9,9 +9,15 @@
 # this file to every TCK module through the invoker as
 # -Dsurefire.excludesFile/-Dfailsafe.excludesFile.
 
-# ServletProfileSPITest#CheckMsgInfoKey hard-codes a Jakarta Authorization
-# (JACC) requirement: it asserts the HttpServlet MessageInfo carries the
-# jakarta.security.jacc.PolicyContext key. The Web Profile does not require
-# Jakarta Authorization, so the key is absent on TomEE. Open TCK challenge
-# jakartaee/authentication#219.
+# ServletProfileSPITest#CheckMsgInfoKey requires the
+# jakarta.security.jacc.PolicyContext key in the properties passed to
+# getAuthContext from every container. Jakarta Authentication 3.1 requires it
+# only from a Jakarta Authorization compatible Servlet container and forbids it
+# for any other. Tomcat passes no properties, and the Web Profile, which TomEE
+# certifies, does not include Jakarta Authorization.
+# The old TCK had a switch for this (servlet.is.jsr115.compatible, false for
+# TomEE), which the migration to JUnit dropped. Open TCK challenge
+# jakartaee/authentication#219, not accepted yet; jakartaee/authentication#253
+# restores the switch. With a TCK release that has it, set it to false in
+# tomee-remote-profile.xml and remove this entry.
 **/ee/jakarta/tck/authentication/test/basic/ServletProfileSPITest.java#CheckMsgInfoKey

@@ -1,10 +1,11 @@
 # Known issues
 
-Open TomEE gaps against the Jakarta EE 11 TCKs, as of
-[main-tck-pipeline #36](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/36/)
-(2026-12-25, TomEE `main` at apache/tomee@c8aa8d0ebf, Plume, Java 21): 37 of
-39 suites green. `platform/rest` is unstable with the same 4 tests as in #33,
-`standalone/faces` fails with `Issue2162IT`, which is no longer excluded.
+TomEE targets the Jakarta EE 11 Web Profile with the Plume and Plus
+distributions. Open gaps against the TCKs, as of
+[main-tck-pipeline #37](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/37/)
+(2026-12-26, TomEE `main` at apache/tomee@ab9cb4e652, Plume, Java 21): 38 of
+39 suites green. Only `platform/rest` is unstable, with 2 failing tests that
+need CXF 4.2.6.
 All TomEE issues are collected under
 [TOMEE-4746](https://issues.apache.org/jira/browse/TOMEE-4746).
 
@@ -13,47 +14,44 @@ test passes.
 
 ## Platform catalog
 
-10,105 of 10,109 tests pass (99.96%). CI runs it without exclusions, apart from
+10,107 of 10,109 tests pass (99.98%). CI runs it without exclusions, apart from
 TCK bugs with a challenge. Open gaps:
 [runner-webprofile/KNOWN_FAILURES.md](runner-webprofile/KNOWN_FAILURES.md).
 
 ## Standalone suites
 
-Apart from the six `faces` tests below, all standalone suites pass on Plume with these exclusions
+All standalone suites pass on Plume with these exclusions
 ([runner-standalone/exclusions/](runner-standalone/exclusions/)). Suites not
 listed have none.
 
 | Suite | Excluded | Cause | Tracking |
 |---|---|---|---|
-| `authentication` | 1 method | `ServletProfileSPITest#CheckMsgInfoKey` requires Jakarta Authorization, which the Web Profile does not mandate (TCK challenge) | [TOMEE-4745](https://issues.apache.org/jira/browse/TOMEE-4745), [authentication#219](https://github.com/jakartaee/authentication/issues/219) |
+| `authentication` | 1 method | `ServletProfileSPITest#CheckMsgInfoKey` always requires the `PolicyContext` key of a Jakarta Authorization compatible container; Tomcat does not pass it and the Web Profile does not include Jakarta Authorization (TCK challenge, not accepted yet; fix proposed in [authentication#253](https://github.com/jakartaee/authentication/pull/253)) | [TOMEE-4745](https://issues.apache.org/jira/browse/TOMEE-4745), [authentication#219](https://github.com/jakartaee/authentication/issues/219) |
 | `cdi` | 79 entries | OpenWebBeans 4.1 has no build-compatible extensions (`BuildServices`), which the method invoker tests also use; some observer, specialization and interceptor cases. In progress: [openwebbeans#150](https://github.com/apache/openwebbeans/pull/150) (extensions, an optional module TomEE has to add), [openwebbeans#148](https://github.com/apache/openwebbeans/pull/148) (stereotypes), [openwebbeans#149](https://github.com/apache/openwebbeans/pull/149) (invokers, merged), [apache/tomee#3251](https://github.com/apache/tomee/pull/3251) (discovery) | [TOMEE-4744](https://issues.apache.org/jira/browse/TOMEE-4744), [OWB-1476](https://issues.apache.org/jira/browse/OWB-1476) |
-| `cdi-ee` | 104 entries | as `cdi` | [TOMEE-4744](https://issues.apache.org/jira/browse/TOMEE-4744), [OWB-1476](https://issues.apache.org/jira/browse/OWB-1476) |
+| `cdi-ee` | 103 entries | as `cdi` | [TOMEE-4744](https://issues.apache.org/jira/browse/TOMEE-4744), [OWB-1476](https://issues.apache.org/jira/browse/OWB-1476) |
 | `faces` | 8 entries | `Spec1760IT`'s `faces-config.xml` binds `xsi` to the https XSI namespace and does not conform to the Faces schema (accepted TCK challenge; TomEE accepts the descriptor since TOMEE-4644) | [TOMEE-4644](https://issues.apache.org/jira/browse/TOMEE-4644), [faces#2303](https://github.com/jakartaee/faces/issues/2303) |
 | | | `Spec1260IT` (3 methods) does not accept the prefix-mapped URLs the specification defines (accepted TCK challenge; fails on MyFaces, passes on Mojarra) | [faces#2306](https://github.com/jakartaee/faces/issues/2306) |
 | | | `<f:validateWholeBean>`: Mojarra matches inputs with `equals()` on the CDI proxy, which OWB forwards to the instance, so nothing is validated (Mojarra; fixed by [mojarra#6251](https://github.com/eclipse-ee4j/mojarra/pull/6251), merged for 4.0.34; TomEE needs a 4.1 release with it) | [TOMEE-4646](https://issues.apache.org/jira/browse/TOMEE-4646) |
 | | | `MethodValidationIT` expects Hibernate Validator's `ConstraintViolationException` message text (accepted TCK challenge; fixed in the TCK by [faces#2308](https://github.com/jakartaee/faces/pull/2308)) | [TOMEE-4647](https://issues.apache.org/jira/browse/TOMEE-4647), [faces#2302](https://github.com/jakartaee/faces/issues/2302) |
 
-Six `faces` tests are no longer excluded and need an OpenWebBeans
-4.1.2-SNAPSHOT newer than 4.1.2-20261224.174656-7, which #35 and #36 used
-(4.1.2-20261226.174701-8 has both fixes):
+The CDI lists were checked on 2026-12-27 with a run without exclusions
+(Plume, OpenWebBeans 4.1.2-20261226.174701-8): all remaining entries still fail.
 
-- `Issue2162IT` fails on Plume and passes on Plus: equal EL method expressions
-  were not equal once OpenWebBeans wrapped them, so Mojarra called a
-  `preRenderView` listener twice
-  ([OWB-1482](https://issues.apache.org/jira/browse/OWB-1482), merged in
-  [openwebbeans#158](https://github.com/apache/openwebbeans/pull/158)).
-- `Issue3729IT`, `Issue3730IT`, `Issue3731IT`, `Spec1582RequestCookieMap2IT` and
-  `Spec1582ViewMap2IT` were excluded in both runs: client proxies of interfaces
-  did not forward `toString()`
+Fixed and no longer excluded, confirmed by #37:
+
+- `faces`: `Issue2162IT`
+  ([OWB-1482](https://issues.apache.org/jira/browse/OWB-1482)), and
+  `Issue3729IT`, `Issue3730IT`, `Issue3731IT`, `Spec1582RequestCookieMap2IT` and
+  `Spec1582ViewMap2IT`
   ([TOMEE-4645](https://issues.apache.org/jira/browse/TOMEE-4645),
-  [OWB-1475](https://issues.apache.org/jira/browse/OWB-1475), merged in
-  [openwebbeans#145](https://github.com/apache/openwebbeans/pull/145)).
+  [OWB-1475](https://issues.apache.org/jira/browse/OWB-1475)). Both fixes need
+  OpenWebBeans 4.1.2, which is not released yet.
+- `platform/rest`: the two `validateExecutable*` tests
+  ([TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742)).
 
-`incorrectPathOnClassTest` of the `rest` suite is no longer excluded either: a
-`PUT` or `DELETE` on a path no resource matches answers 404 since
-apache/tomee@578270e0be
-([TOMEE-4659](https://issues.apache.org/jira/browse/TOMEE-4659)). It was
-excluded in #35 and #36.
+`incorrectPathOnClassTest` (`annotationprecedence.subclass`, `rest` suite) is no longer excluded since
+tomee-tck 9fb14bd ([TOMEE-4659](https://issues.apache.org/jira/browse/TOMEE-4659)).
+#37 ran before that commit, so no pipeline run has confirmed it yet.
 
 Spec violations no TCK test covers:
 
@@ -84,7 +82,8 @@ The system properties and overlays the runners need are documented in
 [main-tck-pipeline #35](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/35/)
 (2026-12-25, Plus, MyFaces 4.1.4, OpenJPA 4.3.0-20261225.134625-46,
 OpenWebBeans 4.1.2-20261224.174656-7): 35 of 39 suites green, 15 failing tests.
-`platform/rest` fails as on Plume. The exclusions above are written for Plume;
+`platform/rest` failed 4 tests; 2 of them are fixed since
+([TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742)). The exclusions above are written for Plume;
 on Plus these suites fail in addition:
 
 | Suite | Failing | Cause |

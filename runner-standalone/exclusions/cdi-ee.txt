@@ -102,9 +102,8 @@ org.jboss.cdi.tck.tests.context.conversation.determination.ConversationDetermina
 org.jboss.cdi.tck.tests.context.conversation.filter.ConversationFilterTest#testConversationActivation
 org.jboss.cdi.tck.tests.context.conversation.filter.ConversationFilterTest#testConversationBusy
 
-# SessionContextAsyncListenerTest: 2 of 4 executed methods fail
+# SessionContextAsyncListenerTest: 1 of 4 executed methods fails
 org.jboss.cdi.tck.tests.context.session.async.SessionContextAsyncListenerTest#testSessionContextActiveOnError
-org.jboss.cdi.tck.tests.context.session.async.SessionContextAsyncListenerTest#testSessionContextActiveOnStartAsync
 
 # BeanTypesWithIllegalTypeTest: 1 failing
 org.jboss.cdi.tck.tests.definition.bean.types.enterprise.illegal.BeanTypesWithIllegalTypeTest#sessionBeanTypesContainsOnlyLegalTypes

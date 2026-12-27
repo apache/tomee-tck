@@ -7,10 +7,10 @@ source of truth. The files in
 (`TCK_EXCLUSIONS=reviewed`, the default). `TOMEE_CLASSIFIER=webprofile` adds
 the overrides in [exclusions/webprofile/](exclusions/webprofile/).
 
-## main-tck-pipeline #36
+## main-tck-pipeline #37
 
-TomEE `main` at apache/tomee@c8aa8d0ebf, Plume, Java 21, 2026-12-25:
-**10,105 of 10,109 tests pass (99.96%)**, 1,128 of 1,130 classes. Only
+TomEE `main` at apache/tomee@ab9cb4e652, Plume, Java 21, 2026-12-26:
+**10,107 of 10,109 tests pass (99.98%)**, 1,129 of 1,130 classes. Only
 `rest` is not green. Four skipped `persistence-javatest` tests are not counted.
 
 | Partition | Tests | Classes |
@@ -24,20 +24,21 @@ TomEE `main` at apache/tomee@c8aa8d0ebf, Plume, Java 21, 2026-12-25:
 | `pages` | 18 / 18 | 2 / 2 |
 | `persistence-servlet` | 3 / 3 | 1 / 1 |
 | `persistence-javatest` | 3,809 / 3,809 | 450 / 450 |
-| `rest` | 125 / 129 | 16 / 18 |
+| `rest` | 127 / 129 | 17 / 18 |
 | `tags` | 541 / 541 | 50 / 50 |
 | `transactions` | 154 / 154 | 16 / 16 |
 | `websocket-platform` | 12 / 12 | 5 / 5 |
 | `signature` | 2 / 2 | 2 / 2 |
 
 Since #22, `enterprise-beans-30` passes with the harness setting below, and
-apache/tomee#3234 ([TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742))
-fixed 32 `rest` tests. `json-binding` and `persistence-javatest` count without
+apache/tomee#3234 and apache/tomee#3255
+([TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742)) fixed the
+`rest` tests for Bean Validation. `json-binding` and `persistence-javatest` count without
 the challenged tests.
 
 Plus ([main-tck-pipeline #35](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/35/),
 MyFaces 4.1.4, OpenJPA 4.3.0-20261225.134625-46) adds the `signature` gap below;
-`rest` fails the same 4 tests. `persistence-javatest` passes on OpenJPA for the
+`rest` failed 4 tests there, 2 of them fixed since by apache/tomee#3255. `persistence-javatest` passes on OpenJPA for the
 first time ([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)); it
 needs OpenJPA 4.3.0, which is not released yet.
 
@@ -46,7 +47,6 @@ needs OpenJPA 4.3.0, which is not released yet.
 | Partition | Failing | Cause | Tracking |
 |---|---|---|---|
 | `rest` | `jaxrs21/platform/providers/jsonp` (2 tests) | CXF `JsrJsonpProvider` cannot write scalar JSON-P values; fixed by [cxf#3833](https://github.com/apache/cxf/pull/3833) for CXF 4.2.6 (TomEE ships 4.2.4) | [CXF-9293](https://issues.apache.org/jira/browse/CXF-9293) |
-| `rest` | `platform/beanvalidation/annotation`: `validateExecutableIsInvalidForBeingShortTest`, `validateExecutableIsNotValidatedTest` | since apache/tomee#3234, getters whose validation `@ValidateOnExecution` turns off are not validated with the resource: 500 instead of 400; fixed after #36 by [apache/tomee#3255](https://github.com/apache/tomee/pull/3255) | [TOMEE-4742](https://issues.apache.org/jira/browse/TOMEE-4742) |
 | `signature` | `ClientSignature{Jsp,Servlet}Test`, webprofile and plus | MyFaces 4.1.4 `UIComponent.getRenderer` signature; fixed for MyFaces 4.1.5 | [MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788), [TOMEE-4739](https://issues.apache.org/jira/browse/TOMEE-4739) |
 
 ## TCK challenges
