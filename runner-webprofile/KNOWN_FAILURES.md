@@ -36,17 +36,18 @@ apache/tomee#3234 and apache/tomee#3255
 `rest` tests for Bean Validation. `json-binding` and `persistence-javatest` count without
 the challenged tests.
 
-Plus ([main-tck-pipeline #35](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/35/),
-MyFaces 4.1.4, OpenJPA 4.3.0-20261225.134625-46) adds the `signature` gap below;
-`rest` failed 4 tests there, 2 of them fixed since by apache/tomee#3255. `persistence-javatest` passes on OpenJPA for the
-first time ([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)); it
-needs OpenJPA 4.3.0, which is not released yet.
+Plus ([main-tck-pipeline #39](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/39/),
+2026-12-27, apache/tomee@a83f4c9177, MyFaces 4.1.4, OpenJPA 4.3.0 release
+candidate) passes 10,105 of 10,109: `rest` fails the same 2 tests, and the
+`signature` gap below is added. `persistence-javatest` needs OpenJPA 4.3.0
+([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)), which is under
+vote.
 
 ## Open gaps
 
 | Partition | Failing | Cause | Tracking |
 |---|---|---|---|
-| `rest` | `jaxrs21/platform/providers/jsonp` (2 tests) | CXF `JsrJsonpProvider` cannot write scalar JSON-P values; fixed by [cxf#3833](https://github.com/apache/cxf/pull/3833) for CXF 4.2.6 (TomEE ships 4.2.4) | [CXF-9293](https://issues.apache.org/jira/browse/CXF-9293) |
+| `rest` | `jaxrs21/platform/providers/jsonp` (2 tests) | CXF `JsrJsonpProvider` cannot write scalar JSON-P values; fixed by [cxf#3833](https://github.com/apache/cxf/pull/3833) for CXF 4.2.6 (TomEE ships 4.2.5) | [CXF-9293](https://issues.apache.org/jira/browse/CXF-9293) |
 | `signature` | `ClientSignature{Jsp,Servlet}Test`, webprofile and plus | MyFaces 4.1.4 `UIComponent.getRenderer` signature; fixed for MyFaces 4.1.5 | [MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788), [TOMEE-4739](https://issues.apache.org/jira/browse/TOMEE-4739) |
 
 ## TCK challenges
@@ -66,14 +67,14 @@ Excluded in every mode, also in CI ([exclusions/tck-challenges/](exclusions/tck-
 - `jndiExceptionOnFailedWrite="false"` in `run/src/tomee-conf/context.xml`, so
   `close()` on Tomcat's read-only `java:comp/env` does not fail. Temporary:
   remove it once TomEE ships a Tomcat release with
-  [tomcat#1290](https://github.com/apache/tomcat/pull/1290)
-  ([BZ 70401](https://bz.apache.org/bugzilla/show_bug.cgi?id=70401)).
+  [6abc6c8](https://github.com/apache/tomcat/commit/6abc6c87bc23ca85ec5ef5872f339fa77247c96b),
+  which 11.0.30 does not contain ([BZ 70401](https://bz.apache.org/bugzilla/show_bug.cgi?id=70401)).
 - The `persistence-javatest` partition passes
   `-Dopenjpa.jdbc.SynchronizeMappings=buildSchema(SchemaAction=none)` to the
   server, which TomEE adds to every OpenJPA persistence unit. It keeps the TCK
   schema unchanged and only gives the property a value. Temporary: remove it
-  once OpenJPA ships the fix for
-  [OPENJPA-3173](https://issues.apache.org/jira/browse/OPENJPA-3173).
+  once OpenJPA 4.3.0, which contains the fix for
+  [OPENJPA-3173](https://issues.apache.org/jira/browse/OPENJPA-3173), is released.
 - The `tags` partition creates the JSTL tables
   (`environment/database/jstl-derby.ddl.sql`) and sets the JAXP
   `accessExternal*` options on the server JVM.

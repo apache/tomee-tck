@@ -9,7 +9,7 @@
 
 # The naming/context close tests are re-enabled: the Platform run sets
 # jndiExceptionOnFailedWrite="false" in its conf/context.xml until TomEE ships
-# a Tomcat release with https://github.com/apache/tomcat/pull/1290
+# a Tomcat release newer than 11.0.30, which has the fix
 # (https://bz.apache.org/bugzilla/show_bug.cgi?id=70401). list and listBindings
 # pass since apache/tomee#3233.
 

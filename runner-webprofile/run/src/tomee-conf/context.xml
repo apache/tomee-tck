@@ -25,8 +25,9 @@
      java:comp/env is Tomcat's NamingContext, whose close() throws
      OperationNotSupportedException on a read-only context. Tracked in
      https://bz.apache.org/bugzilla/show_bug.cgi?id=70401, fixed by
-     https://github.com/apache/tomcat/pull/1290. Remove the attribute once
-     TomEE ships a Tomcat release with that fix.
+     https://github.com/apache/tomcat/commit/6abc6c87bc23ca85ec5ef5872f339fa77247c96b
+     after Tomcat 11.0.30. Remove the attribute once TomEE ships a Tomcat
+     release with that fix.
 
      With the attribute, writes to a read-only java:comp/env are ignored
      instead of rejected, which the TCK accepts: its bind, rebind, unbind and
