@@ -69,12 +69,6 @@ Excluded in every mode, also in CI ([exclusions/tck-challenges/](exclusions/tck-
   remove it once TomEE ships a Tomcat release with
   [6abc6c8](https://github.com/apache/tomcat/commit/6abc6c87bc23ca85ec5ef5872f339fa77247c96b),
   which 11.0.30 does not contain ([BZ 70401](https://bz.apache.org/bugzilla/show_bug.cgi?id=70401)).
-- The `persistence-javatest` partition passes
-  `-Dopenjpa.jdbc.SynchronizeMappings=buildSchema(SchemaAction=none)` to the
-  server, which TomEE adds to every OpenJPA persistence unit. It keeps the TCK
-  schema unchanged and only gives the property a value. Temporary: remove it
-  once OpenJPA 4.3.0, which contains the fix for
-  [OPENJPA-3173](https://issues.apache.org/jira/browse/OPENJPA-3173), is released.
 - The `tags` partition creates the JSTL tables
   (`environment/database/jstl-derby.ddl.sql`) and sets the JAXP
   `accessExternal*` options on the server JVM.

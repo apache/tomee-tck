@@ -96,7 +96,7 @@ fail in addition:
 
 `platform/persistence-javatest` and `standalone/persistence` pass on OpenJPA
 4.3.0 ([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)). OpenJPA
-4.3.0 is under vote; OpenWebBeans 4.1.2 and MyFaces 4.1.5 are not released yet.
+4.3.0 is released; OpenWebBeans 4.1.2 and MyFaces 4.1.5 are not released yet.
 
 ## CI
 
