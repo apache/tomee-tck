@@ -87,7 +87,7 @@ fails in addition:
 | Suite | Failing | Cause |
 |---|---|---|
 | `standalone/faces` | `Spec1582*IT` (9) | OpenWebBeans ignores the type parameters in `Instance.select(TypeLiteral)` ([OWB-1480](https://issues.apache.org/jira/browse/OWB-1480)); fix in [openwebbeans#154](https://github.com/apache/openwebbeans/pull/154) |
-| | `AjaxTestsIT#ajaxTagWrappingTest` (`old-tck-selenium`) | `ajaxTagWrap.xhtml` has `<f:ajax render="form">`, but the id of its form is `form1`. MyFaces throws a `ComponentNotFoundException` and answers 500. MyFaces 4.1.4 does the same, but left the partially rendered page in the response, in which the test found its elements. Since [MYFACES-4791](https://issues.apache.org/jira/browse/MYFACES-4791) the response is the error page. Not reported yet |
+| | `AjaxTestsIT#ajaxTagWrappingTest` (`old-tck-selenium`) | `ajaxTagWrap.xhtml` has `<f:ajax render="form">`, but the id of its form is `form1`. MyFaces throws a `ComponentNotFoundException` and answers 500. MyFaces 4.1.4 does the same, but left the partially rendered page in the response, in which the test found its elements. Since [MYFACES-4791](https://issues.apache.org/jira/browse/MYFACES-4791) the response is the error page. TCK challenge, not accepted yet: [faces#2314](https://github.com/jakartaee/faces/issues/2314), fix proposed in [faces#2315](https://github.com/jakartaee/faces/pull/2315); with it the test passes on MyFaces 4.1.5 and Mojarra 4.1.24. Exclude it once the challenge is accepted |
 
 Fixed by MyFaces 4.1.5 and confirmed by #40:
 
