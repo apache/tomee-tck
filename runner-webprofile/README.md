@@ -19,7 +19,7 @@ instead. The script then merges the per-partition overrides from
 `platform-suite-webprofile.tsv` over the base manifest and prefers
 partition exclusions from `exclusions/webprofile/` where they exist. Its
 persistence list holds only the 2 challenged tests; the others pass on the
-OpenJPA 4.3.0 release candidate (main-tck-pipeline #39, Plus):
+released OpenJPA 4.3.0 (main-tck-pipeline #40, Plus):
 
 ```shell
 TOMEE_CLASSIFIER=webprofile runner-webprofile/run-platform-suite.sh javatest persistence-javatest

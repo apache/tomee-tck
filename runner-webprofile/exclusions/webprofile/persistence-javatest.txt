@@ -1,7 +1,7 @@
 # Override for the OpenJPA-based webprofile distribution
 # (TOMEE_CLASSIFIER=webprofile). Only the challenged autoCloseableTest
-# (platform-tck#2761) is left. Everything else passes on the OpenJPA
-# 4.3.0 release candidate in main-tck-pipeline #39 (2026-12-27, Java 21), which
-# ran Plus. The same OpenJPA ships in webprofile, which was not run.
+# (platform-tck#2761) is left. Everything else passes on OpenJPA
+# 4.3.0 in main-tck-pipeline #40 (2026-12-31, Java 21), which ran Plus. The
+# same OpenJPA ships in webprofile, which was not run.
 **/ee/jakarta/tck/persistence/core/entityManager/Client1PmservletTest.java#autoCloseableTest
 **/ee/jakarta/tck/persistence/core/entityManager/Client1PuservletTest.java#autoCloseableTest

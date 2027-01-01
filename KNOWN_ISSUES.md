@@ -56,9 +56,6 @@ Confirmed by #39: `incorrectPathOnClassTest` (`annotationprecedence.subclass`,
 
 Spec violations no TCK test covers:
 
-- [TOMEE-4773](https://issues.apache.org/jira/browse/TOMEE-4773): the return
-  value of a getter resource method on a CDI bean is not validated. Needs
-  [BVAL-235](https://issues.apache.org/jira/browse/BVAL-235).
 - [TOMEE-4774](https://issues.apache.org/jira/browse/TOMEE-4774): an invalid
   return value of a CDI resource method answers 400. Jakarta REST 4.0,
   [section 7.6](https://jakarta.ee/specifications/restful-ws/4.0/jakarta-restful-ws-spec-4.0.html#validation_and_error_reporting),
@@ -80,23 +77,28 @@ The system properties and overlays the runners need are documented in
 
 ## Plus
 
-[main-tck-pipeline #39](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/39/)
-(2026-12-27, TomEE `main` at apache/tomee@a83f4c9177, Plus, Java 21, MyFaces
-4.1.4, OpenJPA 4.3.0 release candidate, OpenWebBeans 4.1.2-SNAPSHOT): 35 of 39
-suites green, 15 failing tests. `platform/rest` fails the same 2 tests as Plume
-(CXF 4.2.6). The exclusions above are written for Plume; on Plus these suites
-fail in addition:
+[main-tck-pipeline #40](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/40/)
+(2026-12-31, TomEE `main` at apache/tomee@2c78f82dbd, Plus, Java 21, MyFaces
+4.1.5 release candidate, OpenJPA 4.3.0, OpenWebBeans 4.1.2-SNAPSHOT): 37 of 39
+suites green, 12 failing tests. `platform/rest` fails the same 2 tests as Plume
+(CXF 4.2.6). The exclusions above are written for Plume; on Plus this suite
+fails in addition:
 
 | Suite | Failing | Cause |
 |---|---|---|
-| `platform/signature` | `ClientSignature{Jsp,Servlet}Test` | MyFaces 4.1.4 signature, fixed for 4.1.5 ([MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788)) |
-| `standalone/faces` | `Spec1582*IT` (9; #35 had 7, `Spec1582RequestCookieMap2IT` and `Spec1582ViewMap2IT` were still excluded there) | OpenWebBeans ignores the type parameters in `Instance.select(TypeLiteral)` ([OWB-1480](https://issues.apache.org/jira/browse/OWB-1480)); fix in [openwebbeans#154](https://github.com/apache/openwebbeans/pull/154) |
-| | `Spec1337IT#testResourceEL3` | MyFaces leaves the partially rendered page in the response, so Tomcat does not write its error page; fixed for 4.1.5 ([MYFACES-4791](https://issues.apache.org/jira/browse/MYFACES-4791)) |
-| `standalone/faces-old` | `facesFlowWebInfEntryExitTest` | MyFaces does not find the start node of a flow defined in `/WEB-INF`; fixed for 4.1.5 ([MYFACES-4790](https://issues.apache.org/jira/browse/MYFACES-4790)) |
+| `standalone/faces` | `Spec1582*IT` (9) | OpenWebBeans ignores the type parameters in `Instance.select(TypeLiteral)` ([OWB-1480](https://issues.apache.org/jira/browse/OWB-1480)); fix in [openwebbeans#154](https://github.com/apache/openwebbeans/pull/154) |
+| | `AjaxTestsIT#ajaxTagWrappingTest` (`old-tck-selenium`) | `ajaxTagWrap.xhtml` has `<f:ajax render="form">`, but the id of its form is `form1`. MyFaces throws a `ComponentNotFoundException` and answers 500. MyFaces 4.1.4 does the same, but left the partially rendered page in the response, in which the test found its elements. Since [MYFACES-4791](https://issues.apache.org/jira/browse/MYFACES-4791) the response is the error page. Not reported yet |
 
-`platform/persistence-javatest` and `standalone/persistence` pass on OpenJPA
-4.3.0 ([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)). OpenJPA
-4.3.0 is released; OpenWebBeans 4.1.2 and MyFaces 4.1.5 are not released yet.
+Fixed by MyFaces 4.1.5 and confirmed by #40:
+
+- `platform/signature`: `ClientSignature{Jsp,Servlet}Test`
+  ([MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788))
+- `standalone/faces`: `Spec1337IT#testResourceEL3`
+  ([MYFACES-4791](https://issues.apache.org/jira/browse/MYFACES-4791))
+- `standalone/faces-old`: `facesFlowWebInfEntryExitTest`
+  ([MYFACES-4790](https://issues.apache.org/jira/browse/MYFACES-4790))
+
+MyFaces 4.1.5 is under vote; OpenWebBeans 4.1.2 is not released yet.
 
 ## CI
 

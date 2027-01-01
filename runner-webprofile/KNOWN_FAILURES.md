@@ -36,19 +36,19 @@ apache/tomee#3234 and apache/tomee#3255
 `rest` tests for Bean Validation. `json-binding` and `persistence-javatest` count without
 the challenged tests.
 
-Plus ([main-tck-pipeline #39](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/39/),
-2026-12-27, apache/tomee@a83f4c9177, MyFaces 4.1.4, OpenJPA 4.3.0 release
-candidate) passes 10,105 of 10,109: `rest` fails the same 2 tests, and the
-`signature` gap below is added. `persistence-javatest` needs OpenJPA 4.3.0
-([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)), which is under
-vote.
+Plus ([main-tck-pipeline #40](https://ci-builds.apache.org/job/Tomee/job/main-tck-pipeline/40/),
+2026-12-31, apache/tomee@2c78f82dbd, MyFaces 4.1.5 release candidate, OpenJPA
+4.3.0) passes 10,107 of 10,109 as well: only the same 2 `rest` tests fail.
+`signature` needs MyFaces 4.1.5, which is under vote, and `persistence-javatest`
+needs OpenJPA 4.3.0
+([TOMEE-4743](https://issues.apache.org/jira/browse/TOMEE-4743)).
 
 ## Open gaps
 
 | Partition | Failing | Cause | Tracking |
 |---|---|---|---|
 | `rest` | `jaxrs21/platform/providers/jsonp` (2 tests) | CXF `JsrJsonpProvider` cannot write scalar JSON-P values; fixed by [cxf#3833](https://github.com/apache/cxf/pull/3833) for CXF 4.2.6 (TomEE ships 4.2.5) | [CXF-9293](https://issues.apache.org/jira/browse/CXF-9293) |
-| `signature` | `ClientSignature{Jsp,Servlet}Test`, webprofile and plus | MyFaces 4.1.4 `UIComponent.getRenderer` signature; fixed for MyFaces 4.1.5 | [MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788), [TOMEE-4739](https://issues.apache.org/jira/browse/TOMEE-4739) |
+| `signature` | `ClientSignature{Jsp,Servlet}Test`, webprofile | MyFaces 4.1.4 `UIComponent.getRenderer` signature; fixed in MyFaces 4.1.5, confirmed on Plus by #40. Not rerun on webprofile yet | [MYFACES-4788](https://issues.apache.org/jira/browse/MYFACES-4788), [TOMEE-4739](https://issues.apache.org/jira/browse/TOMEE-4739) |
 
 ## TCK challenges
 
